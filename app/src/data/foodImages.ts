@@ -1,7 +1,7 @@
 import type { FoodCategory } from '@/lib/category';
 
 /**
- * Tipos que ya tienen foto en public/comida/<tipo>.webp. Mientras falte alguna, ese tipo se ve
- * como etiqueta rotulada. Añadir aquí el tipo en cuanto se suba su imagen.
+ * Tipos que ya tienen foto en public/comida/<tipo>.webp (render casi fotográfico, genérico,
+ * con fondo transparente). Si falta alguno, ese tipo se ve como pegatina rotulada.
  */
-export const FOOD_IMAGES: ReadonlySet<FoodCategory> = new Set<FoodCategory>([]);
+export const FOOD_IMAGES: ReadonlySet<FoodCategory> = new Set<FoodCategory>(['lacteos', 'verdura']);

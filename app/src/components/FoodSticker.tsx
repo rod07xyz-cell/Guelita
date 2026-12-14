@@ -9,9 +9,9 @@ import { daysUntil } from '@/lib/dates';
 import type { Spot } from '@/lib/placement';
 
 /**
- * Cada alimento es una pegatina recortada que vive en su balda.
- * De momento es el nombre rotulado; cuando estén las imágenes (fotos recortadas o ilustración)
- * se pinta aquí la imagen de /comida/<id>.webp sin tocar el resto de la app.
+ * Cada alimento vive en su balda. Si su tipo tiene foto (/comida/<tipo>.webp, render casi
+ * fotográfico y genérico) se ve la foto con una etiqueta de cinta con su nombre; si no,
+ * una pegatina rotulada.
  */
 const TONES = ['#FFFDF7', '#F5C230', '#9ED8C3', '#FFD3C7'];
 
@@ -65,7 +65,7 @@ export function FoodSticker({ item, onPress, onMove }: Props) {
       whileTap={{ scale: 0.92 }}
       style={{
         position: 'relative',
-        rotate: tilt,
+        rotate: photo ? tilt / 2 : tilt,
         padding: photo ? '0 2px' : '6px 9px',
         border: photo ? 0 : 'var(--trazo)',
         borderRadius: 10,
@@ -80,10 +80,27 @@ export function FoodSticker({ item, onPress, onMove }: Props) {
         filter: urgent ? 'saturate(0.6)' : undefined,
         maxWidth: 104,
       }}>
-      {photo && (
-        <img src={`/comida/${cat}.webp`} alt="" draggable={false} style={{ display: 'block', width: 64, height: 64, objectFit: 'contain', margin: '0 auto 2px' }} />
+      {photo ? (
+        <>
+          <img
+            src={`/comida/${cat}.webp`}
+            alt=""
+            draggable={false}
+            style={{ display: 'block', width: 76, height: 62, objectFit: 'contain', margin: '0 auto', filter: 'drop-shadow(0 3px 2px rgba(22,20,18,0.35))' }}
+          />
+          {/* Etiqueta de cinta de carrocero con el nombre: lo realista es la comida, la letra es de la güela. */}
+          <span
+            style={{
+              display: 'inline-block', marginTop: -4, padding: '1px 6px', rotate: `${-tilt}deg`,
+              background: '#F3E9C6', borderLeft: '2px dashed rgba(22,20,18,0.25)', borderRight: '2px dashed rgba(22,20,18,0.25)',
+              fontSize: 11.5, fontWeight: 800, whiteSpace: 'nowrap', maxWidth: 96, overflow: 'hidden', textOverflow: 'ellipsis',
+            }}>
+            {item.name}
+          </span>
+        </>
+      ) : (
+        item.name
       )}
-      {item.name}
       {soon && (
         <span
           style={{
