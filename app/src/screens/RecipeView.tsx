@@ -1,0 +1,100 @@
+import { useState } from 'react';
+
+import { Sheet } from '@/components/Sheet';
+import { getIngredient } from '@/data/ingredients';
+import type { PantryItem, Recipe } from '@/data/types';
+import { cookedLine } from '@/lib/abuela';
+import { isAvailable } from '@/lib/recommend';
+import { defaultCookResult, type CookResult } from '@/store/state';
+
+const NEXT: Record<CookResult[string], CookResult[string]> = { queda: 'poco', poco: 'acabado', acabado: 'queda' };
+const LABEL: Record<CookResult[string], string> = { queda: 'queda', poco: 'queda poco', acabado: 'se acabó' };
+
+export function RecipeView({ recipe, pantry, onClose, onCooked, seed }: { recipe: Recipe | null; pantry: PantryItem[]; onClose: () => void; onCooked: (r: Recipe, result: CookResult) => void; seed: number }) {
+  const [phase, setPhase] = useState<'leer' | 'gastado' | 'hecho'>('leer');
+  const [result, setResult] = useState<CookResult>({});
+
+  const close = () => {
+    setPhase('leer');
+    onClose();
+  };
+
+  return (
+    <Sheet open={Boolean(recipe)} onClose={close} title={recipe?.title ?? ''}>
+      {recipe && phase === 'leer' && (
+        <>
+          <p style={{ margin: '0 0 14px', fontWeight: 600 }}>
+            {recipe.minutes} minutos, para {recipe.servings}
+            {recipe.example && <span className="nota" style={{ fontSize: 19, marginLeft: 8 }}>(receta de ejemplo)</span>}
+          </p>
+          <h3 className="titulo" style={{ fontSize: 20, margin: '0 0 8px' }}>Lo que necesitas</h3>
+          <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 18px', display: 'grid', gap: 6 }}>
+            {recipe.ingredients.map((ri) => {
+              const have = isAvailable(pantry, ri.id);
+              return (
+                <li key={ri.id} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px dashed var(--tinta)', paddingBottom: 4, fontSize: 17 }}>
+                  <span style={{ textDecoration: have ? undefined : 'none', fontWeight: have ? 600 : 400 }}>
+                    {getIngredient(ri.id)?.name ?? ri.id} <span style={{ opacity: 0.7 }}>{ri.amount}</span>
+                    {ri.optional && <span className="nota" style={{ fontSize: 17 }}> si hay</span>}
+                  </span>
+                  <span className="nota" style={{ fontSize: 19, color: have ? 'var(--boli)' : 'var(--tomate)' }}>{have ? 'lo tienes' : 'comprar'}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <h3 className="titulo" style={{ fontSize: 20, margin: '0 0 8px' }}>Cómo se hace</h3>
+          <ol style={{ margin: '0 0 16px', paddingLeft: 22, display: 'grid', gap: 10, fontSize: 17, lineHeight: 1.45 }}>
+            {recipe.steps.map((s, i) => <li key={i}>{s}</li>)}
+          </ol>
+          <p className="nota" style={{ fontSize: 22, margin: '0 0 20px', rotate: '-1deg' }}>“{recipe.tip}”</p>
+          <button
+            type="button"
+            className="boton"
+            style={{ width: '100%' }}
+            onClick={() => {
+              setResult(defaultCookResult(recipe.ingredients.filter((ri) => isAvailable(pantry, ri.id))));
+              setPhase('gastado');
+            }}>
+            ¡Lo he cocinado!
+          </button>
+        </>
+      )}
+
+      {recipe && phase === 'gastado' && (
+        <>
+          <p style={{ fontSize: 18, margin: '0 0 14px' }}>¿Cómo quedó la nevera? Toca para cambiarlo.</p>
+          <div style={{ display: 'grid', gap: 8 }}>
+            {Object.entries(result).map(([id, r]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setResult({ ...result, [id]: NEXT[r] })}
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'var(--trazo)', background: r === 'acabado' ? 'var(--nevera)' : r === 'poco' ? 'var(--maiz)' : 'var(--menta)', padding: '10px 14px', fontSize: 17, fontWeight: 600, cursor: 'pointer', textDecoration: r === 'acabado' ? 'line-through' : undefined }}>
+                <span>{getIngredient(id)?.name ?? id}</span>
+                <span className="nota" style={{ fontSize: 19, textDecoration: 'none' }}>{LABEL[r]}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="boton"
+            style={{ width: '100%', marginTop: 20 }}
+            onClick={() => {
+              onCooked(recipe, result);
+              setPhase('hecho');
+            }}>
+            Apuntado
+          </button>
+        </>
+      )}
+
+      {recipe && phase === 'hecho' && (
+        <div style={{ textAlign: 'center', padding: '10px 0' }}>
+          <p className="titulo" style={{ fontSize: 34, color: 'var(--tomate)', margin: '0 0 10px' }}>¡Prestó!</p>
+          <p className="nota" style={{ fontSize: 24, margin: '0 0 20px' }}>{cookedLine(seed)}</p>
+          <button type="button" className="boton boton--claro" onClick={close}>Volver a la cocina</button>
+        </div>
+      )}
+    </Sheet>
+  );
+}

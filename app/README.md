@@ -1,66 +1,45 @@
-# Güelita · app
+# Güelita · la app
 
-App de Güelita hecha con [Expo](https://expo.dev) (React Native + TypeScript). Un solo código para web, Android e iOS. La primera versión se publica como **web instalable** (PWA).
+Web instalable (PWA) hecha con React 19, Vite y Motion. Dirección visual **B · Nevera de piso**: azulejo menta, nevera blanca con trazo de tinta, tomate, maíz y boli azul; letras Bagel Fat One, Figtree y Caveat Brush.
 
-## Probarla en tu ordenador (Windows)
+![Recorrido](../docs/capturas-react/recorrido.gif)
 
-1. Instala [Node.js LTS](https://nodejs.org) si no lo tienes.
-2. En una terminal, dentro de esta carpeta `app`:
+## Qué hace ya
 
-   ```bash
-   npm install
-   npm run web
-   ```
+- **La cocina**: una nevera cuya puerta se abre en 3D (con muelle) y una despensa con dos puertas. Cada alimento está en su sitio: congelador, baldas, cajón de verduras, puerta, y las tres baldas de la despensa.
+- **Vaciar la bolsa**: dices o escribes lo que compraste, va cayendo en una bolsa de papel y al vaciarla cada cosa vuela a su balda.
+- **¿Qué ceno hoy?**: la güela pone un plato grande en la mesa y dos más pequeños al lado, priorizando lo que caduca.
+- **Receta** con lo que tienes y lo que falta, y "¡Lo he cocinado!", que descuenta de la nevera.
+- **Imanes de la puerta**: platos esta semana, cosas salvadas y semanas seguidas.
+- **Repaso semanal**: la güela pregunta cosa por cosa si aún la tienes.
+- Toca un alimento para marcar "queda poco" o "se acabó".
 
-3. Se abre en el navegador. Para verla como en el móvil: F12 → icono de móvil.
+Todo se guarda en el propio navegador (aún no hay cuentas ni IA). Las 14 recetas son de ejemplo hasta que Carlos dicte las suyas. Si el sistema tiene activado "reducir movimiento", las animaciones se quitan.
 
-## Probarla en tu móvil
+## Probarla en tu ordenador
 
-Con el ordenador y el móvil en la misma wifi:
-
-```bash
-npm start
-```
-
-Escanea el código QR con la app **Expo Go** (Android) o con la cámara (iPhone).
-
-## Qué hay hecho (MVP)
-
-| Pantalla | Qué hace |
-| --- | --- |
-| Bienvenida | Nombre, dieta, alergias, utensilios y básicos que tienes. |
-| Hoy | La abuela propone 1 plato + 2 alternativas con lo que tienes; prioriza lo que caduca. Filtros: ≤ 15 min, sin ir al súper, sartén, micro. Contadores: platos esta semana, cosas salvadas de la basura y racha de semanas. |
-| Mi nevera | Nevera, congelador y despensa; "hay / queda poco"; avisos de caducidad. |
-| Compra | Escribes o dictas ("leche, media docena de huevos y pollo") y la app lo entiende; rejilla de básicos en un toque. |
-| Receta | Ingredientes (✓ los que tienes), pasos, consejo de la abuela y "¡Lo he cocinado!", que descuenta de la nevera. |
-| Repaso | Una vez por semana: "¿sigue habiendo…?" con sí / queda poco / ya no. |
-| Tú | Cambiar dieta, alergias y utensilios; borrar datos. |
-
-Los datos se guardan **solo en el dispositivo** (de momento no hay cuentas).
-
-## Recetas
-
-Las recetas están en [`src/data/recipes.ts`](src/data/recipes.ts). Las actuales son **de ejemplo** (`example: true`) y se sustituirán por las recetas de Carlos. Cada receta usa ingredientes del catálogo [`src/data/ingredients.ts`](src/data/ingredients.ts); si una receta necesita uno nuevo, se añade allí.
-
-## Para desarrollar
+Necesitas [Node.js](https://nodejs.org) 22 o más nuevo.
 
 ```bash
-npm run typecheck   # tipos
-npm run lint        # estilo
-npm test            # lógica: entender la compra, proponer recetas, descontar al cocinar
-npm run build:web   # genera la web en dist/
+cd app
+npm install
+npm run dev
 ```
 
-Estructura:
+Abre la dirección que sale (normalmente http://localhost:5173). Para verla como en el móvil: en Chrome, F12 y el icono del móvil. El dictado por voz funciona en Chrome y Edge.
 
-- `src/app/`: pantallas (Expo Router).
-- `src/data/`: catálogo de ingredientes, recetas y tipos.
-- `src/lib/`: lógica pura (entender la compra, recomendar, fechas, estadísticas, frases de la abuela).
-- `src/store/`: estado de la app y guardado en el dispositivo.
-- `public/`: manifest y service worker para instalarla como app.
+## Comprobaciones
 
-## Siguiente
+```bash
+npm test          # lógica: lector de la compra, recetas, sitios de cada alimento
+npm run typecheck
+npm run lint
+npm run build     # genera la web instalable en dist/
+```
 
-- Cambiar las recetas de ejemplo por las de Carlos.
-- Publicar la web en una URL (Netlify, Vercel o Cloudflare Pages, gratis).
-- Cuentas y sincronización (Supabase) y la IA (Claude Haiku) para entender mejor la compra y adaptar recetas.
+## Dónde está cada cosa
+
+- `src/components/`: nevera, despensa, pegatina de alimento, hoja que sube.
+- `src/screens/`: bolsa, mesa, receta, alimento, repaso y bienvenida.
+- `src/lib/`: lector de la compra, recomendador, sitio de cada alimento (`placement.ts`), frases de la güela.
+- `src/data/`: catálogo de ingredientes y recetas.

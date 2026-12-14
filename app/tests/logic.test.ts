@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vitest';
 
 import { INGREDIENTS } from '@/data/ingredients';
 import { RECIPES } from '@/data/recipes';
@@ -67,4 +67,14 @@ test('racha de semanas con 2 o más platos', () => {
   const s = computeStats(log, new Date('2026-12-14T18:00:00'));
   assert.equal(s.thisWeek, 1);
   assert.equal(s.weekStreak, 2);
+});
+
+test('cada cosa tiene su sitio en la nevera o la despensa', async () => {
+  const { spotOf } = await import('@/lib/placement');
+  assert.equal(spotOf({ ingredientId: 'leche', zone: 'nevera' }), 'puerta');
+  assert.equal(spotOf({ ingredientId: 'pasta', zone: 'despensa' }), 'despensa-2');
+  assert.equal(spotOf({ ingredientId: 'guisantes', zone: 'congelador' }), 'congelador');
+  assert.equal(spotOf({ ingredientId: null, zone: 'nevera' }), 'balda-3');
+  // Si el usuario lo movió a otra zona, manda la zona.
+  assert.equal(spotOf({ ingredientId: 'pan', zone: 'congelador' }), 'congelador');
 });
