@@ -86,7 +86,7 @@ export function FoodSticker({ item, onPress, onMove }: Props) {
             src={`/comida/${cat}.webp`}
             alt=""
             draggable={false}
-            style={{ display: 'block', width: 76, height: 62, objectFit: 'contain', margin: '0 auto', filter: 'drop-shadow(0 3px 2px rgba(22,20,18,0.35))' }}
+            style={{ display: 'block', width: 66, height: 52, objectFit: 'contain', margin: '0 auto', filter: 'drop-shadow(0 3px 2px rgba(22,20,18,0.35))' }}
           />
           {/* Etiqueta de cinta de carrocero con el nombre: lo realista es la comida, la letra es de la güela. */}
           <span

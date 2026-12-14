@@ -28,17 +28,28 @@ export function Fridge({ open, onToggle, pantry, onItem, doorFront, mode, onMove
     <div style={{ position: 'relative', width: W, height: H, perspective: 1900, margin: '0 auto' }}>
       {/* Cuerpo y hueco de la nevera */}
       <div style={{ position: 'absolute', inset: 0, background: 'var(--nevera)', border: 'var(--trazo)', borderRadius: 12, boxShadow: '8px 8px 0 var(--tinta)' }}>
-        <motion.div
+        <div
           aria-hidden={!open}
-          animate={{ backgroundColor: open ? '#FFF6D6' : '#2B2A27' }}
-          transition={{ duration: 0.15, delay: open ? 0.25 : 0 }}
-          style={{ position: 'absolute', inset: 10, border: 'var(--trazo)', borderRadius: 4, display: 'grid', gridTemplateRows: '92px 1fr 1fr 1fr 96px' }}>
+          style={{
+            position: 'absolute', inset: 10, border: 'var(--trazo)', borderRadius: 4, overflow: 'hidden',
+            // Foto casi fotográfica de la nevera por dentro: las baldas del grid caen sobre las de la foto.
+            backgroundImage: 'url(/nevera/interior.webp)', backgroundSize: '100% 100%', backgroundColor: 'var(--luz)',
+            display: 'grid', gridTemplateRows: '26% 16.8% 13.4% 15.2% 1fr',
+          }}>
+          {/* Con la puerta cerrada está a oscuras; al abrir se enciende la luz. */}
+          <motion.div
+            aria-hidden
+            initial={false}
+            animate={{ opacity: open ? 0 : 1 }}
+            transition={{ duration: 0.18, delay: open ? 0.22 : 0 }}
+            style={{ position: 'absolute', inset: 0, background: 'var(--oscuro)', zIndex: 2, pointerEvents: 'none' }}
+          />
           <Compartment spot="congelador" onMove={onMove} label="congelador" items={at('congelador')} onItem={onItem} open={open} delay={0.3} cold />
           <Compartment spot="balda-1" onMove={onMove} label="balda de arriba" items={at('balda-1')} onItem={onItem} open={open} delay={0.36} />
           <Compartment spot="balda-2" onMove={onMove} label="balda del medio" items={at('balda-2')} onItem={onItem} open={open} delay={0.42} />
           <Compartment spot="balda-3" onMove={onMove} label="balda de abajo" items={at('balda-3')} onItem={onItem} open={open} delay={0.48} />
           <Compartment spot="cajon" onMove={onMove} label="cajón de verduras" items={at('cajon')} onItem={onItem} open={open} delay={0.54} drawer />
-        </motion.div>
+        </div>
       </div>
 
       {/* Puerta: bisagra a la izquierda, dos caras */}
@@ -73,7 +84,7 @@ function Compartment({ spot, onMove, label, items, onItem, open, delay, cold, dr
     <section
       data-spot={spot}
       aria-label={label}
-      style={{ position: 'relative', borderBottom: drawer ? 0 : '4px solid var(--tinta)', borderTop: drawer ? '4px solid var(--tinta)' : 0, background: cold ? 'rgba(158,216,195,0.35)' : drawer ? 'var(--nevera)' : undefined, padding: '14px 10px 8px', display: 'flex', flexWrap: 'wrap', alignContent: 'flex-end', gap: '14px 8px' }}>
+      style={{ position: 'relative', minHeight: 0, padding: cold ? '22px 22px 18px' : drawer ? '10px 18px 22px' : '8px 14px 6px', display: 'flex', flexWrap: 'wrap', alignContent: drawer ? 'center' : 'flex-end', gap: '10px 4px' }}>
       <AnimatePresence>
         {open &&
           items.map((item, i) => (
@@ -88,7 +99,7 @@ function Compartment({ spot, onMove, label, items, onItem, open, delay, cold, dr
           ))}
       </AnimatePresence>
       {open && items.length === 0 && (
-        <span className="nota" style={{ position: 'absolute', left: 12, bottom: 6, fontSize: 15, opacity: 0.55 }}>
+        <span className="nota" style={{ position: 'absolute', left: 16, bottom: cold ? 18 : 8, fontSize: 15, opacity: 0.7 }}>
           {cold ? 'congelador vacío' : drawer ? 'ni una lechuga' : 'hueco libre'}
         </span>
       )}
