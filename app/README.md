@@ -4,6 +4,18 @@ Web instalable (PWA) hecha con React 19, Vite y Motion. Dirección visual **B ·
 
 ![Recorrido](../docs/capturas-react/recorrido.gif)
 
+## Nevera y despensa casi fotográficas
+
+| Nevera | Despensa |
+| --- | --- |
+| ![Nevera](../docs/capturas-react/12-nevera-realista.jpg) | ![Despensa](../docs/capturas-react/13-despensa-realista.jpg) |
+
+- La nevera y la despensa por dentro son fotos casi reales (`public/nevera/interior.webp`, `public/despensa/interior.webp`). Las baldas de la app caen justo sobre las de la foto.
+- Cada alimento usa la foto genérica de su tipo (12 tipos: lácteos, huevos, carne, pescado, verdura, fruta, bebidas, latas, pasta y arroz, congelados, especias y salsas, pan y dulce) en `public/comida/<tipo>.webp`, con su nombre en una etiqueta de cinta. Lo que la app no conoce va al tipo más parecido (`src/lib/category.ts`).
+- Botones, letras, avisos de caducidad y notas de la güela siguen siendo de la dirección B.
+- Debajo de la nevera eliges **Ordenada** (cada cosa en su balda) o **A mi manera** (arrastras cada cosa a la balda que quieras y la app lo recuerda).
+- Las fotos se generaron con IA (GPT Image en Higgsfield), sin marcas ni texto.
+
 ## Qué hace ya
 
 - **La cocina**: una nevera cuya puerta se abre en 3D (con muelle) y una despensa con dos puertas. Cada alimento está en su sitio: congelador, baldas, cajón de verduras, puerta, y las tres baldas de la despensa.
