@@ -16,11 +16,12 @@ export function Pantry({ open, onToggle, pantry, onItem, mode, onMove }: { open:
   return (
     <div style={{ position: 'relative', width: 320, height: 330, margin: '0 auto', perspective: 1400 }}>
       <div style={{ position: 'absolute', inset: 0, background: 'var(--maiz)', border: 'var(--trazo)', boxShadow: '8px 8px 0 var(--tinta)' }}>
-        <div style={{ position: 'absolute', inset: 10, border: 'var(--trazo)', background: '#F3E3C0', display: 'grid', gridTemplateRows: 'repeat(3, 1fr)' }}>
+        {/* Foto casi fotográfica de la despensa por dentro: cada sección acaba justo encima de su balda de madera. */}
+        <div style={{ position: 'absolute', inset: 10, border: 'var(--trazo)', backgroundColor: '#F3E3C0', backgroundImage: 'url(/despensa/interior.webp)', backgroundSize: '100% 100%', display: 'grid', gridTemplateRows: '30.5% 28.5% 29.5%' }}>
           {SHELVES.map(({ spot, label }, s) => {
             const items = pantry.filter((p) => spotOf(p, mode) === spot);
             return (
-              <section key={spot} data-spot={spot} aria-label={label} style={{ position: 'relative', borderBottom: s < 2 ? '4px solid var(--tinta)' : 0, padding: '10px 8px 6px', display: 'flex', flexWrap: 'wrap', alignContent: 'flex-end', gap: '12px 6px' }}>
+              <section key={spot} data-spot={spot} aria-label={label} style={{ position: 'relative', minHeight: 0, padding: '6px 16px 2px', display: 'flex', flexWrap: 'wrap', alignContent: 'flex-end', gap: '8px 4px' }}>
                 <AnimatePresence>
                   {open &&
                     items.map((item, i) => (
@@ -50,7 +51,7 @@ export function Pantry({ open, onToggle, pantry, onItem, mode, onMove }: { open:
             position: 'absolute', top: 0, bottom: 0, width: '50%', [side]: 0,
             transformOrigin: side === 'left' ? '0% 50%' : '100% 50%',
             background: 'var(--maiz)', border: 'var(--trazo)', cursor: 'pointer',
-            pointerEvents: open ? 'none' : 'auto', padding: 0,
+            pointerEvents: open ? 'none' : 'auto', padding: 0, transformStyle: 'preserve-3d',
           }}>
           <span aria-hidden style={{ position: 'absolute', inset: 18, border: 'var(--trazo)' }} />
           <span aria-hidden style={{ position: 'absolute', top: '46%', [side === 'left' ? 'right' : 'left']: 14, width: 16, height: 16, borderRadius: 99, background: 'var(--tinta)' }} />
