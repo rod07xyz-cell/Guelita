@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import type { ReactNode } from 'react';
 
 import type { PantryItem } from '@/data/types';
-import { spotOf, type Spot } from '@/lib/placement';
+import { spotOf, type FridgeMode, type Spot } from '@/lib/placement';
 
 import { FoodSticker } from './FoodSticker';
 
@@ -13,13 +13,16 @@ type Props = {
   onItem: (item: PantryItem) => void;
   /** Lo que va pegado en la puerta: nota de la güela, contadores… */
   doorFront: ReactNode;
+  mode: FridgeMode;
+  /** Solo en modo "a mi manera": mover un alimento a otra balda. */
+  onMove?: (item: PantryItem, spot: Spot) => void;
 };
 
 const W = 320;
 const H = 560;
 
-export function Fridge({ open, onToggle, pantry, onItem, doorFront }: Props) {
-  const at = (spot: Spot) => pantry.filter((p) => spotOf(p) === spot);
+export function Fridge({ open, onToggle, pantry, onItem, doorFront, mode, onMove }: Props) {
+  const at = (spot: Spot) => pantry.filter((p) => spotOf(p, mode) === spot);
 
   return (
     <div style={{ position: 'relative', width: W, height: H, perspective: 1900, margin: '0 auto' }}>
@@ -29,12 +32,12 @@ export function Fridge({ open, onToggle, pantry, onItem, doorFront }: Props) {
           aria-hidden={!open}
           animate={{ backgroundColor: open ? '#FFF6D6' : '#2B2A27' }}
           transition={{ duration: 0.15, delay: open ? 0.25 : 0 }}
-          style={{ position: 'absolute', inset: 10, border: 'var(--trazo)', borderRadius: 4, overflow: 'hidden', display: 'grid', gridTemplateRows: '92px 1fr 1fr 1fr 96px' }}>
-          <Compartment label="congelador" items={at('congelador')} onItem={onItem} open={open} delay={0.3} cold />
-          <Compartment label="balda de arriba" items={at('balda-1')} onItem={onItem} open={open} delay={0.36} />
-          <Compartment label="balda del medio" items={at('balda-2')} onItem={onItem} open={open} delay={0.42} />
-          <Compartment label="balda de abajo" items={at('balda-3')} onItem={onItem} open={open} delay={0.48} />
-          <Compartment label="cajón de verduras" items={at('cajon')} onItem={onItem} open={open} delay={0.54} drawer />
+          style={{ position: 'absolute', inset: 10, border: 'var(--trazo)', borderRadius: 4, display: 'grid', gridTemplateRows: '92px 1fr 1fr 1fr 96px' }}>
+          <Compartment spot="congelador" onMove={onMove} label="congelador" items={at('congelador')} onItem={onItem} open={open} delay={0.3} cold />
+          <Compartment spot="balda-1" onMove={onMove} label="balda de arriba" items={at('balda-1')} onItem={onItem} open={open} delay={0.36} />
+          <Compartment spot="balda-2" onMove={onMove} label="balda del medio" items={at('balda-2')} onItem={onItem} open={open} delay={0.42} />
+          <Compartment spot="balda-3" onMove={onMove} label="balda de abajo" items={at('balda-3')} onItem={onItem} open={open} delay={0.48} />
+          <Compartment spot="cajon" onMove={onMove} label="cajón de verduras" items={at('cajon')} onItem={onItem} open={open} delay={0.54} drawer />
         </motion.div>
       </div>
 
@@ -57,17 +60,18 @@ export function Fridge({ open, onToggle, pantry, onItem, doorFront }: Props) {
         </div>
         <div
           style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)', background: 'var(--nevera)', border: 'var(--trazo)', borderRadius: 12, pointerEvents: open ? 'auto' : 'none' }}>
-          <DoorShelf top={150} items={at('puerta').slice(0, 3)} onItem={onItem} open={open} />
-          <DoorShelf top={330} items={at('puerta').slice(3)} onItem={onItem} open={open} />
+          <DoorShelf onMove={onMove} top={150} items={at('puerta').slice(0, 3)} onItem={onItem} open={open} />
+          <DoorShelf onMove={onMove} top={330} items={at('puerta').slice(3)} onItem={onItem} open={open} />
         </div>
       </motion.div>
     </div>
   );
 }
 
-function Compartment({ label, items, onItem, open, delay, cold, drawer }: { label: string; items: PantryItem[]; onItem: (i: PantryItem) => void; open: boolean; delay: number; cold?: boolean; drawer?: boolean }) {
+function Compartment({ spot, onMove, label, items, onItem, open, delay, cold, drawer }: { spot: Spot; onMove?: (i: PantryItem, s: Spot) => void; label: string; items: PantryItem[]; onItem: (i: PantryItem) => void; open: boolean; delay: number; cold?: boolean; drawer?: boolean }) {
   return (
     <section
+      data-spot={spot}
       aria-label={label}
       style={{ position: 'relative', borderBottom: drawer ? 0 : '4px solid var(--tinta)', borderTop: drawer ? '4px solid var(--tinta)' : 0, background: cold ? 'rgba(158,216,195,0.35)' : drawer ? 'var(--nevera)' : undefined, padding: '14px 10px 8px', display: 'flex', flexWrap: 'wrap', alignContent: 'flex-end', gap: '14px 8px' }}>
       <AnimatePresence>
@@ -79,7 +83,7 @@ function Compartment({ label, items, onItem, open, delay, cold, drawer }: { labe
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.1 } }}
               transition={{ type: 'spring', stiffness: 420, damping: 15, delay: delay + i * 0.03 }}>
-              <FoodSticker item={item} onPress={() => onItem(item)} />
+              <FoodSticker item={item} onPress={() => onItem(item)} onMove={onMove && ((to) => onMove(item, to))} />
             </motion.div>
           ))}
       </AnimatePresence>
@@ -92,12 +96,12 @@ function Compartment({ label, items, onItem, open, delay, cold, drawer }: { labe
   );
 }
 
-function DoorShelf({ top, items, onItem, open }: { top: number; items: PantryItem[]; onItem: (i: PantryItem) => void; open: boolean }) {
+function DoorShelf({ onMove, top, items, onItem, open }: { onMove?: (i: PantryItem, s: Spot) => void; top: number; items: PantryItem[]; onItem: (i: PantryItem) => void; open: boolean }) {
   return (
-    <div style={{ position: 'absolute', left: 14, right: 14, top, height: 92, border: 'var(--trazo)', borderTop: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 6, padding: 6, transform: 'scaleX(-1)' }}>
+    <div data-spot="puerta" style={{ position: 'absolute', left: 14, right: 14, top, height: 92, border: 'var(--trazo)', borderTop: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 6, padding: 6, transform: 'scaleX(-1)' }}>
       {open && items.map((item) => (
         <div key={item.id} style={{ transform: 'scaleX(-1)' }}>
-          <FoodSticker item={item} onPress={() => onItem(item)} />
+          <FoodSticker item={item} onPress={() => onItem(item)} onMove={onMove && ((to) => onMove(item, to))} />
         </div>
       ))}
     </div>

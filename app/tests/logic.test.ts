@@ -78,3 +78,21 @@ test('cada cosa tiene su sitio en la nevera o la despensa', async () => {
   // Si el usuario lo movió a otra zona, manda la zona.
   assert.equal(spotOf({ ingredientId: 'pan', zone: 'congelador' }), 'congelador');
 });
+
+test('categoría genérica de cada alimento', async () => {
+  const { categoryOf } = await import('@/lib/category');
+  const { expect } = await import('vitest');
+  expect(categoryOf({ ingredientId: 'yogur', zone: 'nevera' })).toBe('lacteos');
+  expect(categoryOf({ ingredientId: 'pollo', zone: 'nevera' })).toBe('carne');
+  expect(categoryOf({ ingredientId: 'pizza', zone: 'congelador' })).toBe('congelados');
+  expect(categoryOf({ ingredientId: null, zone: 'despensa' })).toBe('latas');
+});
+
+test('modo a mi manera respeta el sitio elegido', async () => {
+  const { spotOf } = await import('@/lib/placement');
+  const { expect } = await import('vitest');
+  const item = { ingredientId: 'leche', zone: 'nevera' as const, spot: 'balda-3' };
+  expect(spotOf(item)).toBe('puerta');
+  expect(spotOf(item, 'libre')).toBe('balda-3');
+  expect(spotOf({ ...item, spot: 'inventado' }, 'libre')).toBe('puerta');
+});

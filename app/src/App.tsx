@@ -7,7 +7,7 @@ import { getRecipe, RECIPES } from '@/data/recipes';
 import type { PantryItem, Recipe } from '@/data/types';
 import { greeting } from '@/lib/abuela';
 import { daysSince } from '@/lib/dates';
-import { spotOf } from '@/lib/placement';
+import { spotOf, type Spot } from '@/lib/placement';
 import { suggest, type Suggestion } from '@/lib/recommend';
 import { computeStats } from '@/lib/stats';
 import { Bag } from '@/screens/Bag';
@@ -48,6 +48,8 @@ export default function App() {
   };
 
   const openItem = (p: PantryItem) => setItemId(p.id);
+  const libre = state.fridgeMode === 'libre';
+  const moveTo = libre ? (p: PantryItem, spot: Spot) => dispatch({ type: 'moveItem', id: p.id, spot }) : undefined;
   const urgent = state.pantry.filter((p) => p.expiresAt && daysSince(p.expiresAt) >= -1).length;
 
   return (
@@ -63,6 +65,8 @@ export default function App() {
           onToggle={() => setFridgeOpen((o) => !o)}
           pantry={state.pantry}
           onItem={openItem}
+          mode={state.fridgeMode}
+          onMove={moveTo}
           doorFront={
             <>
               <div className="cartel" style={{ position: 'absolute', left: 26, right: 46, top: 138, rotate: '-2deg', padding: '12px 14px' }}>
@@ -81,14 +85,26 @@ export default function App() {
             </>
           }
         />
-        {fridgeOpen && (
-          <div style={{ textAlign: 'center', marginTop: 12 }}>
-            <button type="button" onClick={() => setFridgeOpen(false)} className="nota" style={{ background: 'none', border: 0, fontSize: 22, cursor: 'pointer' }}>cerrar la nevera</button>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, gap: 10 }}>
+          <div role="radiogroup" aria-label="Cómo ordenas la nevera" style={{ display: 'flex', border: 'var(--trazo)', background: 'var(--nevera)' }}>
+            {(['ordenada', 'libre'] as const).map((m) => (
+              <button key={m} type="button" role="radio" aria-checked={state.fridgeMode === m}
+                onClick={() => dispatch({ type: 'setFridgeMode', mode: m })}
+                style={{ border: 0, padding: '8px 12px', fontWeight: 800, fontSize: 14, cursor: 'pointer', background: state.fridgeMode === m ? 'var(--tinta)' : 'transparent', color: state.fridgeMode === m ? 'var(--nevera)' : 'var(--tinta)' }}>
+                {m === 'ordenada' ? 'Ordenada' : 'A mi manera'}
+              </button>
+            ))}
           </div>
+          {fridgeOpen && (
+            <button type="button" onClick={() => setFridgeOpen(false)} className="nota" style={{ background: 'none', border: 0, fontSize: 22, cursor: 'pointer' }}>cerrar la nevera</button>
+          )}
+        </div>
+        {libre && fridgeOpen && (
+          <p className="nota" style={{ fontSize: 19, margin: '8px 0 0' }}>Arrastra cada cosa a donde la tengas tú, que yo me acuerdo.</p>
         )}
 
         <div style={{ height: 50 }} />
-        <Pantry open={pantryOpen} onToggle={() => setPantryOpen((o) => !o)} pantry={state.pantry} onItem={openItem} />
+        <Pantry open={pantryOpen} onToggle={() => setPantryOpen((o) => !o)} pantry={state.pantry} onItem={openItem} mode={state.fridgeMode} onMove={moveTo} />
 
         {toReview.length > 0 && (
           <motion.button type="button" onClick={() => setSheet('repaso')} whileTap={{ scale: 0.97 }} className="cartel"

@@ -26,7 +26,11 @@ const BY_ID: Record<string, Spot> = {
   patatas: 'despensa-3', cebolla: 'despensa-3', ajo: 'despensa-3', platano: 'despensa-3', manzana: 'despensa-3',
 };
 
-export function spotOf(item: Pick<PantryItem, 'ingredientId' | 'zone'>): Spot {
+export type FridgeMode = 'ordenada' | 'libre';
+
+/** En modo "a mi manera" manda el sitio donde lo dejaste; si no, el que le toca. */
+export function spotOf(item: Pick<PantryItem, 'ingredientId' | 'zone' | 'spot'>, mode: FridgeMode = 'ordenada'): Spot {
+  if (mode === 'libre' && item.spot && ALL_SPOTS.includes(item.spot as Spot)) return item.spot as Spot;
   if (item.zone === 'congelador') return 'congelador';
   const known = item.ingredientId ? BY_ID[item.ingredientId] : undefined;
   if (known && (item.zone === 'despensa') === known.startsWith('despensa')) return known;
@@ -36,3 +40,5 @@ export function spotOf(item: Pick<PantryItem, 'ingredientId' | 'zone'>): Spot {
 
 export const FRIDGE_SPOTS: Spot[] = ['congelador', 'balda-1', 'balda-2', 'balda-3', 'cajon', 'puerta'];
 export const PANTRY_SPOTS: Spot[] = ['despensa-1', 'despensa-2', 'despensa-3'];
+
+const ALL_SPOTS: Spot[] = [...FRIDGE_SPOTS, ...PANTRY_SPOTS];
