@@ -1,0 +1,67 @@
+export type Zone = 'nevera' | 'congelador' | 'despensa';
+export type Stock = 'hay' | 'poco';
+export type Utensil = 'sarten' | 'micro' | 'horno' | 'olla';
+export type Diet = 'todo' | 'vegetariana' | 'vegana';
+export type Allergen = 'gluten' | 'lactosa' | 'huevo' | 'frutos-secos' | 'marisco' | 'pescado';
+
+/** Ingrediente conocido por la app (catálogo). */
+export type Ingredient = {
+  id: string;
+  name: string;
+  emoji: string;
+  zone: Zone;
+  /** Días que suele durar desde la compra. Sin valor: no caduca pronto. */
+  shelfDays?: number;
+  /** Se gasta poco a poco (arroz, aceite...): al cocinar pasa a "queda poco", no se acaba. */
+  bulk?: boolean;
+  /** Siempre se da por hecho que lo hay (sal, agua). */
+  always?: boolean;
+  synonyms?: string[];
+  animal?: 'carne' | 'pescado' | 'huevo' | 'lacteo';
+  allergens?: Allergen[];
+};
+
+/** Algo que el usuario tiene ahora mismo. */
+export type PantryItem = {
+  id: string;
+  /** Id del catálogo, o null si es un producto que la app no conoce. */
+  ingredientId: string | null;
+  name: string;
+  emoji: string;
+  zone: Zone;
+  stock: Stock;
+  addedAt: string;
+  expiresAt?: string;
+  reviewedAt: string;
+};
+
+export type RecipeIngredient = { id: string; amount: string; optional?: boolean };
+
+export type Recipe = {
+  id: string;
+  title: string;
+  emoji: string;
+  minutes: number;
+  servings: number;
+  utensils: Utensil[];
+  ingredients: RecipeIngredient[];
+  steps: string[];
+  /** Consejo de la abuela que sale al final. */
+  tip: string;
+  /** true = receta de ejemplo para arrancar; Carlos la sustituirá por las suyas. */
+  example?: boolean;
+};
+
+export type Profile = {
+  name: string;
+  diet: Diet;
+  allergens: Allergen[];
+  utensils: Utensil[];
+};
+
+export type CookLog = {
+  recipeId: string;
+  date: string;
+  /** Ingredientes usados que caducaban en 3 días o menos. */
+  saved: number;
+};

@@ -1,0 +1,80 @@
+import { getIngredient } from '@/data/ingredients';
+import type { PantryItem, Profile, Recipe, Utensil } from '@/data/types';
+
+import { daysUntil } from './dates';
+
+export type Filters = {
+  maxMinutes?: number;
+  utensil?: Utensil;
+  /** Solo recetas que se pueden hacer sin comprar nada. */
+  noShopping?: boolean;
+};
+
+export type Suggestion = {
+  recipe: Recipe;
+  /** Ingredientes obligatorios que faltan. */
+  missing: string[];
+  /** Ingredientes de la nevera que caducan en 3 días o menos y usa esta receta. */
+  rescues: string[];
+  score: number;
+};
+
+export function haveIngredient(pantry: PantryItem[], id: string): PantryItem | undefined {
+  return pantry.find((p) => p.ingredientId === id);
+}
+
+export function isAvailable(pantry: PantryItem[], id: string): boolean {
+  return Boolean(getIngredient(id)?.always || haveIngredient(pantry, id));
+}
+
+/** ¿Encaja la receta con la dieta, alergias y utensilios del perfil? */
+export function fitsProfile(recipe: Recipe, profile: Profile | null): boolean {
+  if (!profile) return true;
+  if (recipe.utensils.some((u) => !profile.utensils.includes(u))) return false;
+  return recipe.ingredients
+    .filter((ri) => !ri.optional)
+    .every((ri) => {
+      const ing = getIngredient(ri.id);
+      if (!ing) return true;
+      if (ing.allergens?.some((a) => profile.allergens.includes(a))) return false;
+      if (profile.diet === 'vegana' && ing.animal) return false;
+      if (profile.diet === 'vegetariana' && (ing.animal === 'carne' || ing.animal === 'pescado')) return false;
+      return true;
+    });
+}
+
+export function suggest(
+  recipes: Recipe[],
+  pantry: PantryItem[],
+  profile: Profile | null,
+  filters: Filters = {},
+  now = new Date(),
+): Suggestion[] {
+  const out: Suggestion[] = [];
+  for (const recipe of recipes) {
+    if (!fitsProfile(recipe, profile)) continue;
+    if (filters.maxMinutes && recipe.minutes > filters.maxMinutes) continue;
+    if (filters.utensil && !recipe.utensils.includes(filters.utensil)) continue;
+
+    const required = recipe.ingredients.filter((ri) => !ri.optional);
+    const missing = required.filter((ri) => !isAvailable(pantry, ri.id)).map((ri) => ri.id);
+    if (filters.noShopping && missing.length > 0) continue;
+    // Más de 2 cosas que comprar ya no es "cocinar con lo que tienes".
+    if (missing.length > 2) continue;
+
+    const rescues = recipe.ingredients
+      .map((ri) => haveIngredient(pantry, ri.id))
+      .filter((p): p is PantryItem => {
+        const d = daysUntil(p?.expiresAt, now);
+        return d !== undefined && d <= 3;
+      })
+      .map((p) => p.ingredientId as string);
+
+    const optionalHave = recipe.ingredients.filter((ri) => ri.optional && isAvailable(pantry, ri.id)).length;
+    const meaningful = required.filter((ri) => !getIngredient(ri.id)?.always).length || 1;
+    const coverage = (meaningful - missing.length) / meaningful;
+    const score = coverage * 10 + rescues.length * 4 + optionalHave - missing.length * 3 - recipe.minutes / 30;
+    out.push({ recipe, missing, rescues, score });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
