@@ -33,6 +33,8 @@ export type PantryItem = {
   addedAt: string;
   expiresAt?: string;
   reviewedAt: string;
+  /** Sitio elegido a mano (modo "a mi manera"). Sin valor: el sitio que le toca. */
+  spot?: string;
 };
 
 export type RecipeIngredient = { id: string; amount: string; optional?: boolean };

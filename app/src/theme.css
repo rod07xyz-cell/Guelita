@@ -1,0 +1,71 @@
+/* Güelita · Nevera de piso. Tinta gruesa, colores de mercado, nada de sombras difusas ni degradados. */
+:root {
+  --menta: #9ED8C3;
+  --menta-junta: #83C2AC;
+  --nevera: #FFFDF7;
+  --tomate: #E8432A;
+  --maiz: #F5C230;
+  --boli: #1F3BB3;
+  --tinta: #161412;
+  --luz: #FFF6D6;
+  --oscuro: #2B2A27;
+  --verde: #5FB35A;
+
+  --trazo: 3px solid var(--tinta);
+  --golpe: 5px 5px 0 var(--tinta); /* sombra dura de pegatina, no difusa */
+
+  --f-titulo: 'Bagel Fat One', system-ui, sans-serif;
+  --f-texto: 'Figtree', system-ui, sans-serif;
+  --f-nota: 'Caveat Brush', 'Comic Sans MS', cursive;
+
+  color: var(--tinta);
+  font-family: var(--f-texto);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body {
+  background-color: var(--menta);
+  background-image:
+    linear-gradient(var(--menta-junta) 3px, transparent 3px),
+    linear-gradient(90deg, var(--menta-junta) 3px, transparent 3px);
+  background-size: 36px 36px;
+  overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 4px solid var(--boli); outline-offset: 3px; }
+
+.app {
+  position: relative;
+  max-width: 430px;
+  min-height: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.titulo { font-family: var(--f-titulo); font-weight: 400; line-height: 1; margin: 0; }
+.nota { font-family: var(--f-nota); color: var(--boli); }
+
+.boton {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 56px; padding: 0 24px;
+  border: var(--trazo); border-radius: 999px; box-shadow: var(--golpe);
+  background: var(--tomate); color: var(--nevera);
+  font-family: var(--f-titulo); font-size: 22px; cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.boton:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--tinta); }
+.boton--claro { background: var(--nevera); color: var(--tinta); }
+.boton--maiz { background: var(--maiz); color: var(--tinta); }
+
+.cartel {
+  background: var(--nevera); border: var(--trazo); box-shadow: 6px 6px 0 var(--tinta);
+  padding: 14px 18px;
+}
+
+.pegatina-redonda {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  border: var(--trazo); border-radius: 999px; font-family: var(--f-titulo); line-height: 1.05;
+}

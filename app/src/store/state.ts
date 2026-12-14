@@ -1,6 +1,7 @@
 import { getIngredient } from '@/data/ingredients';
 import type { CookLog, Ingredient, PantryItem, Profile, Stock, Zone } from '@/data/types';
 import { addDays, daysUntil } from '@/lib/dates';
+import type { FridgeMode, Spot } from '@/lib/placement';
 
 export type State = {
   hydrated: boolean;
@@ -8,6 +9,7 @@ export type State = {
   pantry: PantryItem[];
   cookLog: CookLog[];
   lastReviewAt: string | null;
+  fridgeMode: FridgeMode;
 };
 
 export const initialState: State = {
@@ -16,6 +18,7 @@ export const initialState: State = {
   pantry: [],
   cookLog: [],
   lastReviewAt: null,
+  fridgeMode: 'ordenada',
 };
 
 export type NewItem = { ingredient: Ingredient | null; name: string; zone?: Zone };
@@ -32,6 +35,8 @@ export type Action =
   | { type: 'cook'; recipeId: string; result: CookResult; now: string }
   | { type: 'review'; id: string; answer: ReviewAnswer; now: string }
   | { type: 'finishReview'; now: string }
+  | { type: 'setFridgeMode'; mode: FridgeMode }
+  | { type: 'moveItem'; id: string; spot: Spot }
   | { type: 'reset' };
 
 let counter = 0;
@@ -122,6 +127,10 @@ export function reducer(state: State, action: Action): State {
     }
     case 'finishReview':
       return { ...state, lastReviewAt: action.now };
+    case 'setFridgeMode':
+      return { ...state, fridgeMode: action.mode };
+    case 'moveItem':
+      return { ...state, pantry: state.pantry.map((p) => (p.id === action.id ? { ...p, spot: action.spot } : p)) };
     case 'reset':
       return { ...initialState, hydrated: true };
   }
