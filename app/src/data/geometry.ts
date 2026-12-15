@@ -23,11 +23,11 @@ export const FRIDGE_PHOTO = '/nevera/dentro.webp';
 export const FRIDGE_ASPECT = 1520 / 2688;
 
 export const FRIDGE_GEOMETRY: Partial<Record<Spot, ShelfGeometry>> = {
-  congelador: { band: [0, 23.5], floor: { fondo: 19.5, delante: 21.8 }, x: { fondo: [14, 86], delante: [8, 92] }, h: 11, front: { top: 2.2, bottom: 22.7, left: 2.6, right: 2.6, opacity: 0.55 } },
-  'balda-1': { band: [23.5, 41], floor: { fondo: 39, delante: 40.3 }, x: { fondo: [16, 84], delante: [6, 94] }, h: 11.5 },
-  'balda-2': { band: [41, 54.5], floor: { fondo: 50.8, delante: 53.6 }, x: { fondo: [16, 84], delante: [6, 94] }, h: 9.4 },
-  'balda-3': { band: [54.5, 68.4], floor: { fondo: 63.4, delante: 67.3 }, x: { fondo: [16, 84], delante: [6, 94] }, h: 9.6 },
-  cajon: { band: [68.4, 100], floor: { fondo: 92, delante: 97 }, x: { fondo: [14, 86], delante: [8, 92] }, h: 10, front: { top: 74.8, bottom: 98.6, left: 2.6, right: 2.6, opacity: 0.4 } },
+  congelador: { band: [0, 24.6], floor: { fondo: 19.5, delante: 21.8 }, x: { fondo: [14, 86], delante: [8, 92] }, h: 11, front: { top: 2.2, bottom: 22.7, left: 2.6, right: 2.6, opacity: 0.55 } },
+  'balda-1': { band: [24.6, 43.4], floor: { fondo: 41.2, delante: 42.6 }, x: { fondo: [16, 84], delante: [6, 94] }, h: 11.5 },
+  'balda-2': { band: [43.4, 57.6], floor: { fondo: 53.4, delante: 56.4 }, x: { fondo: [16, 84], delante: [6, 94] }, h: 9.4 },
+  'balda-3': { band: [57.6, 71.8], floor: { fondo: 66, delante: 70.6 }, x: { fondo: [16, 84], delante: [6, 94] }, h: 9.6 },
+  cajon: { band: [71.8, 100], floor: { fondo: 92, delante: 97 }, x: { fondo: [14, 86], delante: [8, 92] }, h: 10, front: { top: 74.8, bottom: 98.6, left: 2.6, right: 2.6, opacity: 0.4 } },
 };
 
 export const PANTRY_GEOMETRY: Partial<Record<Spot, ShelfGeometry>> = {

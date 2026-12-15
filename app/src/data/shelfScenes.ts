@@ -42,8 +42,8 @@ export function levelOf(items: Pick<PantryItem, 'stock'>[]): Level {
 }
 
 /**
- * La foto que mejor cuenta lo que hay: mismo nivel si se puede, y la que más grupos comparte
- * con lo que tienes (resta un poco por cada grupo que enseña y no tienes).
+ * La foto que mejor cuenta lo que hay: la que más grupos comparte con lo que tienes
+ * (resta si falta alguno tuyo o enseña alguno que no tienes) y suma si es del mismo nivel (poco o lleno).
  */
 export function pickScene(scenes: Scene[], spot: Spot, items: Pick<PantryItem, 'ingredientId' | 'stock'>[]): Scene | null {
   if (items.length === 0) return null;
@@ -51,10 +51,33 @@ export function pickScene(scenes: Scene[], spot: Spot, items: Pick<PantryItem, '
   if (mine.length === 0) return null;
   const have = new Set(items.map(sceneGroupOf));
   const level = levelOf(items);
-  const score = (s: Scene) =>
-    (s.level === level ? 10 : 0) + s.groups.filter((g) => have.has(g)).length * 3 - s.groups.filter((g) => !have.has(g)).length;
+  const score = (s: Scene) => {
+    const shown = new Set(s.groups);
+    const comunes = [...have].filter((g) => shown.has(g)).length;
+    const faltan = [...have].filter((g) => !shown.has(g)).length;
+    const sobran = s.groups.length - comunes;
+    return (s.level === level ? 4 : 0) + comunes * 3 - faltan * 2 - sobran;
+  };
   return mine.reduce((best, s) => (score(s) > score(best) ? s : best));
 }
 
 /** Fotos ya generadas. Se rellenan a medida que hay fotos (ver README). */
-export const SCENES: Scene[] = [];
+const escena = (src: string, level: Level, porBalda: Partial<Record<Spot, SceneGroup[]>>): Scene[] =>
+  Object.entries(porBalda).map(([spot, groups]) => ({ spot: spot as Spot, level, groups: groups ?? [], src }));
+
+export const SCENES: Scene[] = [
+  ...escena('/nevera/escena-lleno.webp', 'lleno', {
+    congelador: ['cong-verdura', 'cong-pizza', 'cong-pescado'],
+    'balda-1': ['lacteos', 'embutido'],
+    'balda-2': ['carne', 'pescado', 'lacteos'],
+    'balda-3': ['otros'],
+    cajon: ['verdura'],
+  }),
+  ...escena('/nevera/escena-poco-a.webp', 'poco', {
+    congelador: ['cong-verdura'],
+    'balda-1': ['lacteos'],
+    'balda-2': ['carne'],
+    'balda-3': ['otros'],
+    cajon: ['verdura'],
+  }),
+];

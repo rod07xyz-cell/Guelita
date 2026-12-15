@@ -19,6 +19,9 @@ describe('qué foto de balda se enseña', () => {
   it('mucha cosa: la balda llena', () => {
     expect(pickScene(SC, 'balda-1', ['yogur', 'queso', 'jamon', 'bacon', 'nata'].map((i) => it_(i)))?.src).toBe('lleno-lacteos+embutido');
   });
+  it('pocas cosas pero de varios grupos: la foto que los enseña todos', () => {
+    expect(pickScene(SC, 'balda-1', [it_('yogur'), it_('jamon')])?.src).toBe('lleno-lacteos+embutido');
+  });
   it('lo que queda poco pesa la mitad', () => {
     expect(levelOf([it_('a', 'poco'), it_('b', 'poco'), it_('c'), it_('d')])).toBe('poco');
   });

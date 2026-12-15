@@ -63,9 +63,6 @@ export function StockedShelves({ geometry, photo, height, labels, itemsAt, open,
                 }
               }}
               style={{ position: 'absolute', left: 0, right: 0, top: `${g.band[0]}%`, height: `${g.band[1] - g.band[0]}%`, cursor: open && onEnter ? 'zoom-in' : undefined }}>
-              {open && items.length === 0 && (
-                <span style={{ position: 'absolute', left: 16, bottom: '18%', fontSize: 12, fontWeight: 600, color: 'rgba(60,68,30,0.45)', pointerEvents: 'none' }}>vacía</span>
-              )}
             </section>
             {/* Foto de la balda llena: el mismo encuadre que la nevera vacía, recortado a esta balda. */}
             <AnimatePresence>
