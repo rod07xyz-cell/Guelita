@@ -10,7 +10,7 @@ Web instalable (PWA) hecha con React 19, Vite y Motion. Dirección visual **B ·
 
 | Nevera llena | Dentro de una balda | Despensa |
 | --- | --- | --- |
-| ![Nevera](../docs/capturas-react/20-nevera-llena.png) | ![Balda](../docs/capturas-react/21-balda-de-cerca.png) | ![Despensa](../docs/capturas-react/22-despensa-llena.png) |
+| ![Nevera](../docs/capturas-react/20-nevera-llena.jpg) | ![Balda](../docs/capturas-react/21-balda-de-cerca.jpg) | ![Despensa](../docs/capturas-react/22-despensa-llena.jpg) |
 
 - **La comida está colocada dentro**, no pegada encima: cada alimento es una foto recortada de pie sobre su balda, con sombra de contacto. Si hay varias cosas, unas van al fondo (más pequeñas y en sombra) y otras delante, algo montadas. Las verduras quedan detrás del plástico del cajón y los congelados detrás del cristal escarchado.
 - **Según lo que haya y cuánto**: si hay de sobra se ve otra unidad detrás (dos cartones, dos bandejas); si queda poco, una sola y más pequeña; si se acaba, desaparece.

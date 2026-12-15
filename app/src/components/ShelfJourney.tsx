@@ -17,10 +17,8 @@ export type Shelf = {
   empty: string;
   /** Dónde se apoyan las cosas en la foto de cerca (en % de alto): el fondo de la balda y el borde de delante. */
   floor?: { fondo: number; delante: number };
-  /** Desde qué alto (en %) el plástico del cajón queda por delante de la comida. */
+  /** Desde qué alto (en %) el plástico del cajón o de la bandeja de la puerta queda por delante de la comida. */
   glass?: number;
-  /** Bandeja de la puerta: un frontal de plástico tapa la parte de abajo de lo que hay dentro. */
-  tray?: boolean;
 };
 
 const FLOOR = { fondo: 67, delante: 91 };
@@ -91,7 +89,7 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
   };
 
   const items = itemsAt(shelf.spot);
-  const slots = shelfSlots(items.length, items.length * 5);
+  const slots = shelfSlots(items.length, items.length * 5, shelf.spot === 'puerta');
   const h = (sceneH * shelfScale(items.length)) / 8;
   const perRow = Math.max(1, slots.filter((x) => x.row === 'delante').length);
   const floor = shelf.floor ?? FLOOR;
@@ -169,9 +167,6 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
             })}
             {shelf.glass !== undefined && (
               <span aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 250, pointerEvents: 'none', backgroundImage: `url(${shelf.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', clipPath: `inset(${shelf.glass}% 0 0 0)`, opacity: 0.4 }} />
-            )}
-            {shelf.tray && (
-              <span aria-hidden style={{ position: 'absolute', left: '3%', right: '3%', top: `${floor.delante - 14}%`, height: '17%', zIndex: 250, background: 'rgba(255,253,247,0.84)', border: 'var(--trazo)', pointerEvents: 'none' }} />
             )}
             {items.length === 0 && (
               <p className="nota cartel" style={{ position: 'absolute', left: 24, right: 24, top: '38%', margin: 0, fontSize: 24, textAlign: 'center', rotate: '-2deg' }}>{shelf.empty}</p>

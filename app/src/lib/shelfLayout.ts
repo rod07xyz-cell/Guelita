@@ -11,9 +11,10 @@ export type Slot = {
 };
 
 /** Hasta 3 cosas caben delante; a partir de ahí la mitad (redondeando hacia abajo) va al fondo. */
-export function shelfSlots(n: number, seed = 0): Slot[] {
+export function shelfSlots(n: number, seed = 0, oneRow = false): Slot[] {
   if (n <= 0) return [];
-  const back = n <= 3 ? 0 : Math.floor(n / 2);
+  // En una bandeja estrecha (la puerta) no hay fondo: todo en fila.
+  const back = n <= 3 || oneRow ? 0 : Math.floor(n / 2);
   const front = n - back;
   const slots: Slot[] = [];
   const row = (count: number, kind: Slot['row'], margin: number, offset: number) => {

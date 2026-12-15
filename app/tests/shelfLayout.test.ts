@@ -30,3 +30,9 @@ describe('shelfSlots', () => {
     expect(shelfScale(2)).toBeGreaterThan(shelfScale(12));
   });
 });
+
+describe('bandeja de la puerta', () => {
+  it('lo pone todo en fila, sin fondo', () => {
+    expect(shelfSlots(6, 0, true).every((s) => s.row === 'delante')).toBe(true);
+  });
+});
