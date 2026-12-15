@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import type { PantryItem } from '@/data/types';
 import type { Spot } from '@/lib/placement';
+import { daysUntil } from '@/lib/dates';
 import { shelfScale, shelfSlots } from '@/lib/shelfLayout';
 
 import { PlacedFood } from './PlacedFood';
@@ -35,6 +36,8 @@ type Props = {
   itemsAt: (spot: Spot) => PantryItem[];
   onItem: (item: PantryItem) => void;
   onClose: () => void;
+  /** Foto real de la balda (la de la nevera entera, con esa balda llena según lo que haya) y su franja en %. */
+  photo?: (spot: Spot) => { src: string; band: [number, number]; aspect: number } | null;
 };
 
 /**
@@ -42,12 +45,18 @@ type Props = {
  * narices, con la comida en perspectiva (lo del fondo más pequeño y en sombra). Deslizando arriba o
  * abajo se viaja a la balda de al lado, como si bajaras la mirada.
  */
-export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, onItem, onClose }: Props) {
+export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, onItem, onClose, photo }: Props) {
   const reduce = useReducedMotion();
   const [dir, setDir] = useState(1);
   const vw = Math.min(window.innerWidth, 430);
-  const sceneH = Math.min(window.innerHeight - BAR - 150, vw * 1.25);
   const shelf = shelves[index];
+  // Con foto real: la misma foto de la nevera ampliada hasta que la balda llena el ancho (y algo más).
+  const shot = photo?.(shelf.spot) ?? null;
+  const zoom = 1.45;
+  const photoW = vw * zoom;
+  const photoH = shot ? photoW / shot.aspect : 0;
+  const cut: [number, number] = shot ? [Math.max(0, shot.band[0] - 2), Math.min(100, shot.band[1] + 1)] : [0, 100];
+  const sceneH = shot ? (photoH * (cut[1] - cut[0])) / 100 : Math.min(window.innerHeight - BAR - 150, vw * 1.25);
 
   const go = (to: number) => {
     if (to < 0 || to >= shelves.length || to === index) return;
@@ -102,7 +111,7 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { delay: reduce ? 0 : 0.12, duration: 0.3 } }}
         exit={{ opacity: 0, transition: { duration: 0.25 } }}
-        style={{ position: 'absolute', inset: 0, background: 'var(--tinta)' }}
+        style={{ position: 'absolute', inset: 0, background: 'var(--oliva)' }}
       />
 
       <motion.header
@@ -117,12 +126,12 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
             initial={{ opacity: 0, y: dir * 14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -dir * 14 }}
-            style={{ fontSize: 28, color: 'var(--nevera)', rotate: '-1.5deg' }}>
+            style={{ fontSize: 20, color: 'var(--crema)' }}>
             {shelf.label}
           </motion.h2>
         </AnimatePresence>
-        <button type="button" onClick={onClose} className="nota" style={{ background: 'none', border: 0, fontSize: 24, color: 'var(--maiz)', cursor: 'pointer', padding: 6 }}>
-          volver
+        <button type="button" onClick={onClose} style={{ background: 'none', border: 0, fontSize: 15, fontWeight: 700, color: 'var(--crema)', cursor: 'pointer', padding: 6 }}>
+          Volver
         </button>
       </motion.header>
 
@@ -132,7 +141,7 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
         animate={end}
         exit={{ ...start, transition: { type: 'spring', stiffness: 220, damping: 30 } }}
         transition={reduce ? { duration: 0.2 } : travel}
-        style={{ position: 'absolute', top: BAR, left, width: vw, height: sceneH, overflow: 'hidden', transformOrigin: '50% 50%', borderTop: 'var(--trazo)', borderBottom: 'var(--trazo)', background: '#E9E4D8' }}>
+        style={{ position: 'absolute', top: BAR, left, width: vw, height: sceneH, overflow: 'hidden', transformOrigin: '50% 50%', background: '#E9E4D8' }}>
         <AnimatePresence initial={false} custom={dir}>
           <motion.div
             key={shelf.spot}
@@ -150,8 +159,13 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={0.35}
             onDragEnd={onDragEnd}
-            style={{ position: 'absolute', inset: 0, backgroundImage: `url(${shelf.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', touchAction: 'none' }}>
-            {slots.map((slot, i) => {
+            style={{
+              position: 'absolute', inset: 0, touchAction: 'none',
+              ...(shot
+                ? { backgroundImage: `url(${shot.src})`, backgroundSize: `${photoW}px ${photoH}px`, backgroundPosition: `${-(photoW - vw) / 2}px ${(-photoH * cut[0]) / 100}px` }
+                : { backgroundImage: `url(${shelf.bg})`, backgroundSize: 'cover', backgroundPosition: 'center' }),
+            }}>
+            {!shot && slots.map((slot, i) => {
               const item = items[i];
               const back = slot.row === 'fondo';
               return (
@@ -165,24 +179,23 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
                 </motion.div>
               );
             })}
-            {shelf.glass !== undefined && (
+            {!shot && shelf.glass !== undefined && (
               <span aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 250, pointerEvents: 'none', backgroundImage: `url(${shelf.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', clipPath: `inset(${shelf.glass}% 0 0 0)`, opacity: 0.4 }} />
             )}
-            {items.length === 0 && (
+            {!shot && items.length === 0 && (
               <p className="nota cartel" style={{ position: 'absolute', left: 24, right: 24, top: '38%', margin: 0, fontSize: 24, textAlign: 'center', rotate: '-2deg' }}>{shelf.empty}</p>
             )}
           </motion.div>
         </AnimatePresence>
       </motion.div>
 
-      {/* Mapa de la nevera en pequeño: dónde estás y saltos directos a otra balda. */}
-      <motion.nav
-        aria-label={place === 'nevera' ? 'Baldas de la nevera' : 'Estantes de la despensa'}
+      {/* Debajo: el mapa de baldas y la lista ordenada de lo que hay en esta. */}
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { delay: reduce ? 0 : 0.4 } }}
         exit={{ opacity: 0, transition: { duration: 0.1 } }}
-        style={{ position: 'absolute', top: BAR + sceneH + 18, left, width: vw, display: 'flex', alignItems: 'center', gap: 14, padding: '0 18px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 3, width: 54, padding: 4, border: '3px solid var(--nevera)', background: place === 'nevera' ? 'var(--nevera)' : 'var(--maiz)' }}>
+        style={{ position: 'absolute', top: BAR + sceneH, bottom: 0, left, width: vw, display: 'flex', gap: 16, padding: '18px 18px 24px', background: 'var(--crema)' }}>
+        <nav aria-label={place === 'nevera' ? 'Baldas de la nevera' : 'Estantes de la despensa'} style={{ display: 'flex', flexDirection: 'column', gap: 4, width: 46, flex: '0 0 46px', alignSelf: 'flex-start', padding: 5, borderRadius: 8, background: place === 'nevera' ? '#FFFCF6' : 'var(--oliva)', boxShadow: 'inset 0 0 0 1px rgba(60,68,30,0.2)' }}>
           {shelves.map((s, i) => (
             <button
               key={s.spot}
@@ -190,14 +203,32 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
               aria-label={s.label}
               aria-current={i === index}
               onClick={() => go(i)}
-              style={{ height: 11, border: '2px solid var(--tinta)', padding: 0, cursor: 'pointer', background: i === index ? 'var(--tomate)' : 'transparent' }}
+              style={{ height: 12, border: 0, borderRadius: 3, padding: 0, cursor: 'pointer', background: i === index ? 'var(--terracota)' : 'rgba(60,68,30,0.18)' }}
             />
           ))}
+        </nav>
+        <div style={{ flex: 1, minWidth: 0, overflowY: 'auto' }}>
+          {items.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--oliva)' }}>{shelf.empty}</p>
+          ) : (
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              {items.map((item) => {
+                const d = daysUntil(item.expiresAt);
+                const aviso = d !== undefined && d <= 3 ? (d <= 0 ? 'caduca hoy' : d === 1 ? 'caduca mañana' : `caduca en ${d} días`) : item.stock === 'poco' ? 'queda poco' : '';
+                return (
+                  <li key={item.id} style={{ borderBottom: '1px solid rgba(60,68,30,0.12)' }}>
+                    <button type="button" onClick={() => onItem(item)} style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '11px 2px', background: 'none', border: 0, cursor: 'pointer', textAlign: 'left' }}>
+                      <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--oliva-oscuro)' }}>{item.name}</span>
+                      {aviso && <span style={{ fontSize: 12, fontWeight: 800, color: d !== undefined && d <= 1 ? 'var(--terracota)' : 'var(--oliva)' }}>{aviso}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <p style={{ margin: '12px 0 0', fontSize: 12, fontWeight: 600, color: 'rgba(60,68,30,0.6)' }}>Desliza la foto arriba o abajo para ir a otra balda.</p>
         </div>
-        <p className="nota" style={{ margin: 0, fontSize: 20, color: 'var(--nevera)', lineHeight: 1.1 }}>
-          {items.length === 0 ? 'Desliza arriba o abajo para cambiar de balda.' : `${items.length} cosa${items.length > 1 ? 's' : ''} aquí. Desliza para ver la de al lado.`}
-        </p>
-      </motion.nav>
+      </motion.div>
     </motion.div>
   );
 }

@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react';
 
 import type { ShelfGeometry } from '@/data/geometry';
+import { pickScene, type Scene } from '@/data/shelfScenes';
 import type { PantryItem } from '@/data/types';
+import { daysUntil } from '@/lib/dates';
 import type { Spot } from '@/lib/placement';
 import { shelfSlots } from '@/lib/shelfLayout';
 
-import { EnterTab } from './EnterTab';
 import { PlacedFood } from './PlacedFood';
 
 type Props = {
@@ -22,13 +23,15 @@ type Props = {
   onItem: (item: PantryItem) => void;
   onMove?: (item: PantryItem, spot: Spot) => void;
   onEnter?: (spot: Spot, from: DOMRect) => void;
+  /** Fotos de la misma nevera con baldas llenas: si hay una que encaje, se usa en vez de los recortes. */
+  scenes?: Scene[];
 };
 
 /**
  * La comida colocada dentro de la foto de la nevera o la despensa: cada cosa de pie en su balda,
  * las del fondo más arriba, más pequeñas y en sombra, y lo del cajón detrás de su plástico.
  */
-export function StockedShelves({ geometry, photo, height, labels, itemsAt, open, delay, onItem, onMove, onEnter }: Props) {
+export function StockedShelves({ geometry, photo, height, labels, itemsAt, open, delay, onItem, onMove, onEnter, scenes = [] }: Props) {
   const spots = Object.keys(geometry) as Spot[];
   return (
     <>
@@ -37,23 +40,53 @@ export function StockedShelves({ geometry, photo, height, labels, itemsAt, open,
         const items = itemsAt(spot);
         const slots = shelfSlots(items.length, items.length * 3 + s);
         const crowded = items.length > 3;
+        const scene = pickScene(scenes, spot, items);
+        const urgent = items.filter((i) => {
+          const d = daysUntil(i.expiresAt);
+          return d !== undefined && d <= 1;
+        }).length;
         return (
           <div key={spot}>
             {/* Banda de la balda: se toca para meterse dentro y recibe lo que arrastras (data-spot). */}
             <section
               data-spot={spot}
-              aria-label={labels[spot]}
+              role={open && onEnter ? 'button' : undefined}
+              tabIndex={open && onEnter ? 0 : undefined}
+              aria-label={`Ver de cerca: ${labels[spot]}`}
               onClick={(e) => {
                 if (open && onEnter) onEnter(spot, e.currentTarget.getBoundingClientRect());
               }}
+              onKeyDown={(e) => {
+                if (open && onEnter && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  onEnter(spot, e.currentTarget.getBoundingClientRect());
+                }
+              }}
               style={{ position: 'absolute', left: 0, right: 0, top: `${g.band[0]}%`, height: `${g.band[1] - g.band[0]}%`, cursor: open && onEnter ? 'zoom-in' : undefined }}>
-              {open && onEnter && <EnterTab label={labels[spot] ?? spot} onPress={(r) => onEnter(spot, r)} />}
               {open && items.length === 0 && (
-                <span className="nota" style={{ position: 'absolute', left: 16, bottom: '18%', fontSize: 15, opacity: 0.65, pointerEvents: 'none' }}>hueco libre</span>
+                <span style={{ position: 'absolute', left: 16, bottom: '18%', fontSize: 12, fontWeight: 600, color: 'rgba(60,68,30,0.45)', pointerEvents: 'none' }}>vacía</span>
               )}
             </section>
+            {/* Foto de la balda llena: el mismo encuadre que la nevera vacía, recortado a esta balda. */}
             <AnimatePresence>
-              {open &&
+              {open && scene && (
+                <motion.div
+                  key={scene.src}
+                  aria-hidden
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1, transition: { delay: delay + s * 0.06, duration: 0.35 } }}
+                  exit={{ opacity: 0, transition: { duration: 0.25 } }}
+                  style={{ position: 'absolute', inset: 0, zIndex: 5, pointerEvents: 'none', backgroundImage: `url(${scene.src})`, backgroundSize: '100% 100%', clipPath: `inset(${g.band[0]}% 0 ${100 - g.band[1]}% 0)` }}
+                />
+              )}
+            </AnimatePresence>
+            {open && scene && urgent > 0 && (
+              <span style={{ position: 'absolute', right: 8, top: `${g.band[0] + 1.5}%`, zIndex: 40, pointerEvents: 'none', padding: '2px 8px', borderRadius: 999, background: 'var(--terracota)', color: '#FFFCF6', fontSize: 11, fontWeight: 800 }}>
+                {urgent} caduca{urgent > 1 ? 'n' : ''}
+              </span>
+            )}
+            <AnimatePresence>
+              {open && !scene &&
                 slots.map((slot, i) => {
                   const item = items[i];
                   const [a, b] = g.x[slot.row];

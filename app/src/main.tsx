@@ -4,11 +4,10 @@ import { MotionConfig } from 'motion/react';
 
 import App from './App';
 import { StoreProvider } from './store/StoreProvider';
-import '@fontsource/bagel-fat-one/latin-400.css';
-import '@fontsource/figtree/latin-400.css';
-import '@fontsource/figtree/latin-600.css';
-import '@fontsource/figtree/latin-800.css';
-import '@fontsource/caveat-brush/latin-400.css';
+import '@fontsource/nunito/latin-400.css';
+import '@fontsource/nunito/latin-600.css';
+import '@fontsource/nunito/latin-700.css';
+import '@fontsource/nunito/latin-800.css';
 import './theme.css';
 
 createRoot(document.getElementById('root')!).render(

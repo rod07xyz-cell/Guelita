@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+
+import { levelOf, pickScene, type Scene } from '@/data/shelfScenes';
+
+const s = (level: Scene['level'], groups: Scene['groups']): Scene => ({ spot: 'balda-1', level, groups, src: `${level}-${groups.join('+')}` });
+const SC = [s('poco', ['lacteos']), s('poco', ['embutido']), s('lleno', ['lacteos', 'embutido'])];
+const it_ = (id: string, stock: 'hay' | 'poco' = 'hay') => ({ ingredientId: id, stock });
+
+describe('qué foto de balda se enseña', () => {
+  it('balda vacía: ninguna (se ve la nevera vacía)', () => {
+    expect(pickScene(SC, 'balda-1', [])).toBeNull();
+  });
+  it('un yogur: la de pocos lácteos', () => {
+    expect(pickScene(SC, 'balda-1', [it_('yogur')])?.src).toBe('poco-lacteos');
+  });
+  it('solo jamón y chorizo: la de embutido', () => {
+    expect(pickScene(SC, 'balda-1', [it_('jamon'), it_('chorizo')])?.src).toBe('poco-embutido');
+  });
+  it('mucha cosa: la balda llena', () => {
+    expect(pickScene(SC, 'balda-1', ['yogur', 'queso', 'jamon', 'bacon', 'nata'].map((i) => it_(i)))?.src).toBe('lleno-lacteos+embutido');
+  });
+  it('lo que queda poco pesa la mitad', () => {
+    expect(levelOf([it_('a', 'poco'), it_('b', 'poco'), it_('c'), it_('d')])).toBe('poco');
+  });
+  it('sin fotos para esa balda: null', () => {
+    expect(pickScene(SC, 'cajon', [it_('tomate')])).toBeNull();
+  });
+});

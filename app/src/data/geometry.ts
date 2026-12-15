@@ -3,7 +3,7 @@ import type { Spot } from '@/lib/placement';
 /**
  * Dónde está cada balda dentro de la foto de la nevera y de la despensa (en % del alto y del ancho
  * de la foto), para poner la comida de pie encima y no flotando. Medido sobre
- * public/nevera/interior.webp (640×1144) y public/despensa/interior.webp (600×600).
+ * public/nevera/dentro.webp (1520×2688) y public/despensa/interior.webp (600×600).
  */
 export type ShelfGeometry = {
   /** Banda que se puede tocar para meterse en la balda. */
@@ -18,12 +18,16 @@ export type ShelfGeometry = {
   front?: { top: number; bottom: number; left: number; right: number; opacity: number };
 };
 
+/** La nevera por dentro, vacía: base de todas las fotos de baldas llenas. */
+export const FRIDGE_PHOTO = '/nevera/dentro.webp';
+export const FRIDGE_ASPECT = 1520 / 2688;
+
 export const FRIDGE_GEOMETRY: Partial<Record<Spot, ShelfGeometry>> = {
-  congelador: { band: [5, 25], floor: { fondo: 21, delante: 22.6 }, x: { fondo: [22, 80], delante: [18, 84] }, h: 10, front: { top: 7.6, bottom: 23, left: 14.6, right: 11.6, opacity: 0.5 } },
-  'balda-1': { band: [25, 43], floor: { fondo: 40.4, delante: 42.4 }, x: { fondo: [22, 78], delante: [12, 88] }, h: 10.5 },
-  'balda-2': { band: [43, 56], floor: { fondo: 52.3, delante: 55.2 }, x: { fondo: [22, 78], delante: [12, 88] }, h: 8.6 },
-  'balda-3': { band: [56, 71], floor: { fondo: 64.6, delante: 70.2 }, x: { fondo: [22, 78], delante: [12, 88] }, h: 9.4 },
-  cajon: { band: [71, 97], floor: { fondo: 86, delante: 92 }, x: { fondo: [20, 80], delante: [14, 86] }, h: 11, front: { top: 74.6, bottom: 94.6, left: 6.4, right: 6.2, opacity: 0.42 } },
+  congelador: { band: [0, 23.5], floor: { fondo: 19.5, delante: 21.8 }, x: { fondo: [14, 86], delante: [8, 92] }, h: 11, front: { top: 2.2, bottom: 22.7, left: 2.6, right: 2.6, opacity: 0.55 } },
+  'balda-1': { band: [23.5, 41], floor: { fondo: 39, delante: 40.3 }, x: { fondo: [16, 84], delante: [6, 94] }, h: 11.5 },
+  'balda-2': { band: [41, 54.5], floor: { fondo: 50.8, delante: 53.6 }, x: { fondo: [16, 84], delante: [6, 94] }, h: 9.4 },
+  'balda-3': { band: [54.5, 68.4], floor: { fondo: 63.4, delante: 67.3 }, x: { fondo: [16, 84], delante: [6, 94] }, h: 9.6 },
+  cajon: { band: [68.4, 100], floor: { fondo: 92, delante: 97 }, x: { fondo: [14, 86], delante: [8, 92] }, h: 10, front: { top: 74.8, bottom: 98.6, left: 2.6, right: 2.6, opacity: 0.4 } },
 };
 
 export const PANTRY_GEOMETRY: Partial<Record<Spot, ShelfGeometry>> = {
