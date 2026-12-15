@@ -39,10 +39,10 @@ export function Fridge({ open, onToggle, pantry, onItem, doorFront, mode, onMove
 
   return (
     <div style={{ position: 'relative', width: W, height: H, perspective: 1900, margin: '0 auto' }}>
-      {/* Cuerpo y hueco de la nevera */}
       {/* Sombra en el suelo: la nevera está de pie en la cocina, no pegada a la pantalla. */}
       <div aria-hidden style={{ position: 'absolute', left: '6%', right: '6%', bottom: -14, height: 24, borderRadius: '50%', background: 'rgba(35,39,26,0.28)', filter: 'blur(10px)' }} />
-      <div style={{ position: 'absolute', inset: 0, background: CASCO, border: '1px solid #D9D1C2', borderRadius: 14 }}>
+      {/* Cuerpo y hueco de la nevera. `isolation` encierra lo de dentro (baldas, oscuridad) para que no tape la puerta cerrada. */}
+      <div style={{ position: 'absolute', inset: 0, isolation: 'isolate', background: CASCO, border: '1px solid #D9D1C2', borderRadius: 14 }}>
         <div
           aria-hidden={!open}
           style={{
