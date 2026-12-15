@@ -1,17 +1,19 @@
 # Fase 2: Competencia y mercado (app IA nevera)
 
-Dec 1, 2026 · Preparado para Carlos
+Dec 1, 2026 · actualizado el 15 dic 2026 (pivote a solo app) · Preparado para Carlos
+
+> **Actualización 15 dic:** Carlos ha decidido lanzar solo la app; el gadget (botón "chef asistente") no se lanza por ahora. Donde este documento habla del botón, léelo como una opción descartada. La propuesta de valor, el mapa y el precio se han reescrito abajo para una app sola.
 
 **Leyenda:** \[D\] = dato con fuente · \[S\] = supuesto mío o estimación sin fuente sólida · \[V\] = afirmación de un vendedor/competidor, no verificada.
 
 ## 0. Lo importante en 6 puntos
 
-1. **La idea no es nueva y lo básico es gratis.** SuperCook (gratis, 4,8★ con 22.000 valoraciones) y cualquier chat de IA gratuito ya responden a "¿qué cocino con esto?". Tu diferencia no puede ser "recetas según tu nevera", sino **saber qué tienes antes de llegar a casa** y **el chef asistente físico en la cocina**.
+1. **La idea no es nueva y lo básico es gratis.** SuperCook (gratis, 4,8★ con 22.000 valoraciones) y cualquier chat de IA gratuito ya responden a "¿qué cocino con esto?". Tu diferencia no puede ser "recetas según tu nevera", sino **saber qué tienes antes de llegar a casa** (inventario siempre al día, sin fotos) y **una experiencia cuidada y de marca** frente a apps genéricas y chats.
 2. **Monetizar en B2C es difícil.** Mealime (planificador muy conocido) cerró el 21/10/2026 \[V\] y la Fridgely original ha desaparecido de las tiendas \[V\]. Es una señal de alerta, no una casualidad.
-3. **Ya hay startups españolas en recetas con IA:** Sabea (por invitación), KulinarIA (publicada) y RecetIA (lista de espera). Ninguna tiene un gadget en la cocina ni pone el foco en consultar el inventario desde fuera: ese es tu hueco.
-4. **Riesgo principal: mantener el inventario al día.** Para saber qué hay antes de llegar, cada entrada y salida tiene que quedar registrada. Las apps de inventario manual (NoWaste, KitchenPal, Pantry Check) chocan con que la gente deja de apuntar. El sistema de registro (ticket al comprar, código de barras al guardar, "he usado X" por voz al botón) es lo que hay que validar primero.
+3. **Ya hay startups españolas en recetas con IA:** Sabea (por invitación), KulinarIA (publicada) y RecetIA (lista de espera). Ninguna se centra en estudiantes de residencia ni en una nevera visual que se consulta desde fuera de casa: ese es tu hueco, pero es estrecho y fácil de copiar.
+4. **Riesgo principal: mantener el inventario al día.** Para saber qué hay antes de llegar, cada entrada y salida tiene que quedar registrada. Las apps de inventario manual (NoWaste, KitchenPal, Pantry Check) chocan con que la gente deja de apuntar. Sin gadget, el registro es todavía más crítico: dictado de la compra en lenguaje natural, básicos en un toque y descuento automático al pulsar "lo he cocinado". Es lo que hay que validar primero.
 5. **Riesgo de público: residencias con pensión completa.** Mantienes estudiantes que viven fuera de casa, en piso y en residencias con cocina. En España solo el 4,1 % vive en residencia y el 21,7 % en piso compartido \[D\]; y quien tiene pensión completa no cocina. Conviene confirmar qué tienen tus contactos.
-6. **El botón encaja con lo que me contaste:** si no usan el móvil mientras cocinan, un asistente de manos libres en la cocina tiene sentido. Riesgo: compite con altavoces que ya existen (Alexa, Google) y el hardware se come rápido un presupuesto de 200 €.
+6. **Decisión de producto (15 dic): solo app.** El botón se descarta: competía con altavoces que ya existen (Alexa, Google) y el hardware se comía el presupuesto de 200 €. Contrapartida: sin objeto físico, el diferencial depende de la ejecución de la app y de la marca. Lo de que los estudiantes casi no usan el móvil al cocinar se mitiga con recetas cortas (≤ 25 min, una sartén) y vídeo solo si hace falta.
 7. **Los números del mercado son pequeños en Asturias.** Con supuestos razonables, el primer año serían unos cientos de usuarios activos y menos de 1.000 € de ingresos solo con suscripciones. Sirve para validar, no para vivir de ello.
 
 ## 1. Competidores directos
@@ -79,7 +81,7 @@ El público es amplio a propósito ("todos tienen que comer"), y así lo mantene
 | SOM año 1 (Asturias) | 5 % del SAM usa la app; 4 % de ellos paga | \~250 activos, \~10 de pago | **\~360 €/año** |
 | SOM año 3 (España) | 1 % del SAM activo; 5 % paga | \~3.800 activos, \~190 de pago | **\~6.900 €/año** |
 
-**Lectura crítica:** la suscripción a estudiantes por sí sola no sostiene una empresa. Compites por un hueco en un presupuesto de 25-35 €/mes que ya ocupan Spotify o Netflix. Vías a explorar para que los números cuadren: B2B (residencias con cocina, universidades, programas de bienestar), afiliación con supermercados (comisión por la lista de la compra) o patrocinio de marcas. El gadget podría encajar mejor en B2B que en B2C.
+**Lectura crítica:** la suscripción a estudiantes por sí sola no sostiene una empresa. Compites por un hueco en un presupuesto de 25-35 €/mes que ya ocupan Spotify o Netflix. Vías a explorar para que los números cuadren: B2B (residencias con cocina, universidades, programas de bienestar), afiliación con supermercados (comisión por la lista de la compra) o patrocinio de marcas. Con solo app, el B2B (residencias) y la afiliación pasan a ser las vías principales a validar, no un extra.
 
 ## 5. Mapa competitivo
 
@@ -87,23 +89,25 @@ Ejes: **horizontal = automatización del inventario** (de "escribes tú los ingr
 
 |  | Inventario manual (lo escribes tú cada vez) | Semiautomático (código de barras, ticket) | Siempre al día y consultable desde fuera |
 | --- | --- | --- | --- |
-| **Mucha guía** (asistente en la cocina, manos libres) | TikTok/YouTube, HelloFresh, Samsung Food, Alexa/Google con recetas | Sabea, KulinarIA | **Hueco: tu app + botón chef asistente, a precio de estudiante** |
+| **Mucha guía** (receta paso a paso con inventario) | TikTok/YouTube, HelloFresh, Samsung Food | Sabea, KulinarIA | **Hueco: Güelita, app sola con inventario siempre al día y receta guiada, a precio de estudiante** |
 | **Guía media** (chat, receta con pasos) | ChatGPT/ChefGPT | MyPantry | Nevera Samsung con AI Vision (cámaras; miles de €) |
 | **Poca guía** (solo idea de receta) | SuperCook | NoWaste, KitchenPal, Pantry Check | — |
 
 **Propuesta de valor diferencial (borrador):**
 
-> "Sabe lo que tienes en casa aunque no estés: miras la app en el súper o de camino y ya sabes qué vas a cocinar, y al llegar pulsas el botón de la nevera y tu chef te guía sin tocar el móvil. Pensado para estudiantes que viven fuera de casa."
+> "La güelita sabe lo que hay en tu nevera aunque no estés: miras la app en el súper o de camino, ya sabes qué vas a cocinar, y al llegar te guía paso a paso con recetas de estudiante. La comida de la abuela, donde estés."
 
-Lo que la diferencia no es la IA (todos la tienen), sino: (1) el inventario siempre registrado y consultable antes de llegar, sin fotos; (2) el botón chef asistente en la cocina, manos libres; (3) el foco en estudiantes y su presupuesto; y (4) la distribución cara a cara en Asturias. Lo único que hoy se acerca a "ver qué hay desde fuera" son las neveras Samsung con cámaras, que cuestan miles de euros.
+Lo que la diferencia no es la IA (todos la tienen), sino: (1) el inventario siempre registrado y consultable antes de llegar, sin fotos; (2) una nevera visual y una marca con personalidad (la güelita, con humor asturiano); (3) el foco en estudiantes de residencia y su presupuesto; y (4) la distribución cara a cara en Asturias. Crítica: (1) es copiable por Sabea o KulinarIA en una actualización; lo defendible a medio plazo son las recetas propias de Carlos, la marca y el acceso directo a residencias. Lo único que hoy se acerca a "ver qué hay desde fuera" son las neveras Samsung con cámaras, que cuestan miles de euros.
 
-**Riesgos a validar antes de construir:** que los estudiantes mantengan el registro de lo que entra y sale; que usen un botón en vez de pedírselo a Alexa o al móvil; y cuánto costaría fabricar el botón. Para la primera prueba, el botón se puede simular con un atajo de voz del móvil antes de gastar en hardware.
+**Riesgos a validar:** que los estudiantes mantengan el registro de lo que entra y sale con dictado y toques; que prefieran Güelita a preguntarle a un chat gratis; y que alguien pague (suscripción baja, residencia o afiliación).
+
+**Precio (decisión pendiente de validar):** la app base es gratis para el estudiante. Hipótesis de pago a probar en la Fase 3 y después: Premium 2,99 €/mes o 24,99 €/año (varias neveras, planificador semanal, recetas ilimitadas con IA), por debajo de KulinarIA Pro (44,99 $/año) y Samsung Food+ (59,99 $/año); y un plan para residencias (licencia por cocina) como vía B2B. Con 3-5 % de conversión, los números del apartado 4 siguen siendo de validación, no de negocio.
 
 ## 6. Preguntas para validar en la Fase 3
 
 - Tus contactos en residencias: ¿tienen cocina o pensión completa?
 - ¿Cuántas veces cocinan a la semana y qué repiten?
-- ¿Han probado SuperCook o preguntar a ChatGPT? ¿Por qué no lo usan?
+- ¿Han probado SuperCook o preguntar a ChatGPT? ¿Por qué no lo usan? (Esta respuesta es clave para el diferencial de la app sola.)
 - ¿Pagarían algo? ¿Cuánto? ¿O preferirían que lo pague otro (residencia, súper)?
 - ¿Les ayudaría más ahorrar dinero o ahorrar tiempo pensando?
 

@@ -1,6 +1,6 @@
-# Güelita · Diseño de la app (v1)
+# Güelita · Diseño de la app (v2)
 
-14 dic 2026 · Versión viva: https://claude.ai/artifact/JDCkHPxavXA36wGq4v7i8P (esta es una copia; si se edita allí, hay que volver a exportarla).
+14 dic 2026, actualizado el 15 dic con la nueva identidad · Versión viva: https://claude.ai/artifact/JDCkHPxavXA36wGq4v7i8P (esta es una copia; si se edita allí, hay que volver a exportarla).
 
 ## Resumen
 
@@ -15,6 +15,24 @@ Güelita pasa a ser solo una app: una "abuela" que te dice qué cocinar hoy con 
 5. Recetas de estudiante: 1 sartén o micro, ≤ 25 min, súper español, ración para 1.
 6. Voz de abuela, con humor asturiano, sin que estorbe.
 7. (Carlos) Además de útil, tiene que ser atractiva y entretenida para gente joven.
+
+## Identidad visual (15 dic, sustituye a las direcciones A y B)
+
+Carlos quiere un aspecto serio, ordenado y realista, con los colores de la marca y lo más parecido posible a una nevera de verdad. Nada de cuadros, imanes, pestañas ni look infantil.
+
+| Color | Código | Uso |
+| --- | --- | --- |
+| Oliva | #5B682E | Color de marca, botones principales, cabeceras |
+| Oliva oscuro | #3C441E | Texto sobre claro, estados pulsados |
+| Crema | #F5ECDD | Fondos |
+| Terracota | #C0653E | Acento: avisos, "queda poco", llamadas puntuales |
+
+- **Tipografía:** Nunito (sustituye a Bagel Fat One y Figtree de la dirección B).
+- **Logo:** el real (blanco sobre oliva), en `public/marca`.
+- **Nevera, puerta y despensa:** fotos casi reales. La comida se ve colocada dentro y junta, no como fotos sueltas. Método: foto base vacía de cada zona y ediciones de esa misma foto con las baldas llenas (lleno, poco, combinaciones). La app elige por balda la foto que más se parece a lo que hay y recorta su banda; al tocar una balda se hace zoom a esa misma foto con la lista ordenada al lado.
+- **Movimiento:** viaje animado a cada balda y puerta que se abre, con Motion; sobrio, sin rebotes cómicos.
+- **Entretenido sin ser infantil:** la voz de la güelita (humor asturiano, frases cortas) y la animación hacen de gancho, no el dibujo.
+- **Bienvenida de marca:** pantalla inicial con logo y la frase "La comida de la abuela, donde estés".
 
 ## Registro del inventario (sin gadget ni fotos)
 
@@ -50,4 +68,11 @@ Descartado por ahora: fotos de la nevera, gadget, guía por voz al cocinar, func
 
 ## Tecnología
 
-Expo (React Native + TypeScript) publicado primero como web instalable; después Google Play y App Store. Más adelante: Supabase (cuentas y sincronización) y Claude Haiku (entender la compra y adaptar recetas). Código en [`app/`](../app).
+React + Vite + Motion (TypeScript), publicado primero como web instalable (PWA); después se empaqueta con Capacitor para Android e iOS. Se abandonó Expo porque las animaciones de la nevera iban cojas en Expo para web. Más adelante: Supabase (cuentas y sincronización) y Claude Haiku (entender la compra y adaptar recetas). Código en [`app/`](../app).
+
+## Estado (15 dic)
+
+- Hecho y fusionado: PR 3 (app rehecha en React), PR 4 (fix de la nevera cerrada) y PR 5 (viaje a cada balda, escenas de nevera, puerta y despensa, interfaz verde oliva/crema/terracota y bienvenida de marca).
+- Escenas de foto disponibles: nevera llena y con poco, puerta llena, despensa llena. Faltan combinaciones (despensa y puerta con poco).
+- Pendiente: recetas dictadas por Carlos, URL pública, Supabase y Claude Haiku.
+- Reel de demo de la app hecho (23 s) para redes.
