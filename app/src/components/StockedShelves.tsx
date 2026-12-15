@@ -74,6 +74,7 @@ export function StockedShelves({ geometry, photo, height, labels, itemsAt, open,
                         h={(height * g.h * (back ? 0.8 : 1)) / 100}
                         back={back}
                         double={!crowded}
+                        shared
                         onPress={() => onItem(item)}
                         onMove={onMove && ((to) => onMove(item, to))}
                       />

@@ -17,6 +17,8 @@ export type Shelf = {
   empty: string;
   /** Dónde se apoyan las cosas en la foto de cerca (en % de alto): el fondo de la balda y el borde de delante. */
   floor?: { fondo: number; delante: number };
+  /** Desde qué alto (en %) el plástico del cajón queda por delante de la comida. */
+  glass?: number;
   /** Bandeja de la puerta: un frontal de plástico tapa la parte de abajo de lo que hay dentro. */
   tray?: boolean;
 };
@@ -90,7 +92,8 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
 
   const items = itemsAt(shelf.spot);
   const slots = shelfSlots(items.length, items.length * 5);
-  const h = (sceneH * shelfScale(items.length)) / 7.5;
+  const h = (sceneH * shelfScale(items.length)) / 8;
+  const perRow = Math.max(1, slots.filter((x) => x.row === 'delante').length);
   const floor = shelf.floor ?? FLOOR;
 
   return (
@@ -160,10 +163,13 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ type: 'spring', stiffness: 380, damping: 18, delay: (from ? 0.28 : 0.08) + (back ? 0 : 0.12) + i * 0.025 }}
                   style={{ position: 'absolute', left: `${(back ? 0.12 + slot.x * 0.76 : 0.04 + slot.x * 0.92) * 100}%`, top: `${floor[slot.row]}%`, zIndex: slot.z, translateX: '-50%', translateY: '-100%' }}>
-                  <PlacedFood item={item} h={back ? h * 0.78 : h} back={back} label={!back} double={items.length <= 3} onPress={() => onItem(item)} />
+                  <PlacedFood item={item} h={back ? h * 0.78 : h} back={back} label={!back} double={items.length <= 3} maxW={(vw * 0.94) / perRow + 18} onPress={() => onItem(item)} />
                 </motion.div>
               );
             })}
+            {shelf.glass !== undefined && (
+              <span aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 250, pointerEvents: 'none', backgroundImage: `url(${shelf.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', clipPath: `inset(${shelf.glass}% 0 0 0)`, opacity: 0.4 }} />
+            )}
             {shelf.tray && (
               <span aria-hidden style={{ position: 'absolute', left: '3%', right: '3%', top: `${floor.delante - 14}%`, height: '17%', zIndex: 250, background: 'rgba(255,253,247,0.84)', border: 'var(--trazo)', pointerEvents: 'none' }} />
             )}

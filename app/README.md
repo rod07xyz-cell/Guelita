@@ -4,17 +4,20 @@ Web instalable (PWA) hecha con React 19, Vite y Motion. Dirección visual **B ·
 
 ![Recorrido](../docs/capturas-react/recorrido.gif)
 
-## Nevera y despensa casi fotográficas
+## Nevera llena y viaje a cada balda
 
-| Nevera | Despensa |
-| --- | --- |
-| ![Nevera](../docs/capturas-react/12-nevera-realista.jpg) | ![Despensa](../docs/capturas-react/13-despensa-realista.jpg) |
+![Viaje a las baldas](../docs/capturas-react/viaje-baldas.gif)
 
-- La nevera y la despensa por dentro son fotos casi reales (`public/nevera/interior.webp`, `public/despensa/interior.webp`). Las baldas de la app caen justo sobre las de la foto.
-- Cada alimento usa la foto genérica de su tipo (12 tipos: lácteos, huevos, carne, pescado, verdura, fruta, bebidas, latas, pasta y arroz, congelados, especias y salsas, pan y dulce) en `public/comida/<tipo>.webp`, con su nombre en una etiqueta de cinta. Lo que la app no conoce va al tipo más parecido (`src/lib/category.ts`).
-- Botones, letras, avisos de caducidad y notas de la güela siguen siendo de la dirección B.
-- Debajo de la nevera eliges **Ordenada** (cada cosa en su balda) o **A mi manera** (arrastras cada cosa a la balda que quieras y la app lo recuerda).
-- Las fotos se generaron con IA (GPT Image en Higgsfield), sin marcas ni texto.
+| Nevera llena | Dentro de una balda | Despensa |
+| --- | --- | --- |
+| ![Nevera](../docs/capturas-react/20-nevera-llena.png) | ![Balda](../docs/capturas-react/21-balda-de-cerca.png) | ![Despensa](../docs/capturas-react/22-despensa-llena.png) |
+
+- **La comida está colocada dentro**, no pegada encima: cada alimento es una foto recortada de pie sobre su balda, con sombra de contacto. Si hay varias cosas, unas van al fondo (más pequeñas y en sombra) y otras delante, algo montadas. Las verduras quedan detrás del plástico del cajón y los congelados detrás del cristal escarchado.
+- **Según lo que haya y cuánto**: si hay de sobra se ve otra unidad detrás (dos cartones, dos bandejas); si queda poco, una sola y más pequeña; si se acaba, desaparece.
+- **Viaje a la balda**: toca una balda (o la lupa amarilla de su borde) y la cámara se mete dentro hasta tenerla delante, con la comida grande y su nombre en cinta. Desliza arriba o abajo (o usa las flechas del teclado) para bajar o subir de balda; el mapa pequeño de la nevera dice dónde estás y deja saltar a otra. "volver" (o Esc) te saca hacia la balda en la que estés.
+- Fotos: una por alimento en `public/comida/i/<id>.webp` (vistas de frente y un poco desde arriba, como al abrir la nevera); lo que aún no tiene foto usa la de su tipo (`public/comida/<tipo>.webp`). Fotos de cerca de cada balda en `public/nevera/cerca-*.webp` y `public/despensa/cerca-*.webp`. Generadas con IA (GPT Image en Higgsfield), sin marcas ni texto. Para añadir más: `python3 scripts/cortar-sprites.py hoja.jpg alfa.png id1,…,id9`.
+- Dónde está cada balda en la foto (para que la comida se apoye y no flote): `src/data/geometry.ts`.
+- Con "reducir movimiento" el viaje es un simple fundido.
 
 ## Qué hace ya
 
@@ -51,7 +54,7 @@ npm run build     # genera la web instalable en dist/
 
 ## Dónde está cada cosa
 
-- `src/components/`: nevera, despensa, pegatina de alimento, hoja que sube.
+- `src/components/`: nevera, despensa, comida colocada (`PlacedFood`), baldas llenas (`StockedShelves`), viaje a la balda (`ShelfJourney`), pegatina de la bolsa, hoja que sube.
 - `src/screens/`: bolsa, mesa, receta, alimento, repaso y bienvenida.
 - `src/lib/`: lector de la compra, recomendador, sitio de cada alimento (`placement.ts`), frases de la güela.
 - `src/data/`: catálogo de ingredientes y recetas.

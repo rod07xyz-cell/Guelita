@@ -25,6 +25,10 @@ type Props = {
   double?: boolean;
   /** Nombre en cinta de carrocero: solo de cerca, en la nevera entera estorba. */
   label?: boolean;
+  /** Ancho máximo en px, para que en una balda llena quepa todo. */
+  maxW?: number;
+  /** Vuela desde la bolsa hasta aquí al vaciarla (mismo layoutId que la pegatina de la bolsa). */
+  shared?: boolean;
   onPress?: () => void;
   onMove?: (spot: Spot) => void;
 };
@@ -34,7 +38,7 @@ type Props = {
  * sombra de contacto, más oscuro si está al fondo y con otra unidad detrás si hay de sobra.
  * Si queda poco se ve una sola unidad y más pequeña. Sin foto, una pegatina rotulada.
  */
-export function PlacedFood({ item, h, back = false, double = false, label = false, onPress, onMove }: Props) {
+export function PlacedFood({ item, h, back = false, double = false, label = false, shared = false, maxW, onPress, onMove }: Props) {
   const dragged = useRef(false);
   const src = photoOf(item);
   const d = daysUntil(item.expiresAt);
@@ -46,11 +50,12 @@ export function PlacedFood({ item, h, back = false, double = false, label = fals
   const tilt = ((seed % 5) - 2) * 0.8;
 
   const img = (extra?: CSSProperties) => (
-    <img src={src!} alt="" draggable={false} style={{ display: 'block', height, width: 'auto', maxWidth: height * 1.9, objectFit: 'contain', objectPosition: 'bottom', ...extra }} />
+    <img src={src!} alt="" draggable={false} style={{ display: 'block', height, width: 'auto', maxWidth: Math.min(height * 1.9, maxW ?? Infinity), objectFit: 'contain', objectPosition: 'bottom', ...extra }} />
   );
 
   return (
     <motion.button
+      layoutId={shared ? `comida-${item.ingredientId ?? item.name}` : undefined}
       type="button"
       aria-label={`${item.name}${poco ? ', queda poco' : ''}${urgent ? ', caduca ya' : ''}`}
       onClick={() => {

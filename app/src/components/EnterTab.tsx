@@ -10,7 +10,7 @@ export function EnterTab({ label, onPress }: { label: string; onPress: (r: DOMRe
         onPress((section ?? e.currentTarget).getBoundingClientRect());
       }}
       style={{
-        position: 'absolute', right: -2, top: '50%', translate: '0 -50%', zIndex: 5, width: 26, height: 44,
+        position: 'absolute', right: -3, top: '50%', translate: '0 -50%', zIndex: 60, width: 24, height: 36,
         background: 'var(--maiz)', border: 'var(--trazo)', borderRight: 0, padding: 0, cursor: 'zoom-in',
         fontFamily: 'var(--f-titulo)', fontSize: 18, lineHeight: 1,
       }}>
