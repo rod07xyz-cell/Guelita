@@ -26,8 +26,8 @@ export function Fridge({ open, onToggle, pantry, onItem, doorFront, mode, onMove
 
   return (
     <div style={{ position: 'relative', width: W, height: H, perspective: 1900, margin: '0 auto' }}>
-      {/* Cuerpo y hueco de la nevera */}
-      <div style={{ position: 'absolute', inset: 0, background: 'var(--nevera)', border: 'var(--trazo)', borderRadius: 12, boxShadow: '8px 8px 0 var(--tinta)' }}>
+      {/* Cuerpo y hueco de la nevera. `isolation` encierra la sombra de dentro (zIndex 2) para que no tape la puerta cerrada. */}
+      <div style={{ position: 'absolute', inset: 0, isolation: 'isolate', background: 'var(--nevera)', border: 'var(--trazo)', borderRadius: 12, boxShadow: '8px 8px 0 var(--tinta)' }}>
         <div
           aria-hidden={!open}
           style={{
