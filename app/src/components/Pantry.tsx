@@ -1,41 +1,26 @@
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 
+import { PANTRY_GEOMETRY, PANTRY_PHOTO } from '@/data/geometry';
+import { SCENES } from '@/data/shelfScenes';
 import type { PantryItem } from '@/data/types';
 import { spotOf, type FridgeMode, type Spot } from '@/lib/placement';
 
-import { FoodSticker } from './FoodSticker';
+import { StockedShelves } from './StockedShelves';
 
-const SHELVES: { spot: Spot; label: string }[] = [
-  { spot: 'despensa-1', label: 'latas, botes y especias' },
-  { spot: 'despensa-2', label: 'pasta, arroz y legumbre' },
-  { spot: 'despensa-3', label: 'patatas, cebollas y fruta' },
-];
+const PHOTO = PANTRY_PHOTO;
+/** Madera pintada en el oliva de la marca. */
+const MADERA = 'var(--oliva)';
+const LABELS: Partial<Record<Spot, string>> = { 'despensa-1': 'latas, botes y especias', 'despensa-2': 'pasta, arroz y legumbre', 'despensa-3': 'patatas, cebollas y fruta' };
 
 /** El armario de la despensa: dos puertas de madera pintada que se abren hacia fuera. */
-export function Pantry({ open, onToggle, pantry, onItem, mode, onMove }: { open: boolean; onToggle: () => void; pantry: PantryItem[]; onItem: (i: PantryItem) => void; mode: FridgeMode; onMove?: (i: PantryItem, s: Spot) => void }) {
+export function Pantry({ open, onToggle, pantry, onItem, mode, onMove, onEnter }: { open: boolean; onToggle: () => void; pantry: PantryItem[]; onItem: (i: PantryItem) => void; mode: FridgeMode; onMove?: (i: PantryItem, s: Spot) => void; onEnter?: (s: Spot, r: DOMRect) => void }) {
   return (
     <div style={{ position: 'relative', width: 320, height: 330, margin: '0 auto', perspective: 1400 }}>
-      <div style={{ position: 'absolute', inset: 0, background: 'var(--maiz)', border: 'var(--trazo)', boxShadow: '8px 8px 0 var(--tinta)' }}>
-        {/* Foto casi fotográfica de la despensa por dentro: cada sección acaba justo encima de su balda de madera. */}
-        <div style={{ position: 'absolute', inset: 10, border: 'var(--trazo)', backgroundColor: '#F3E3C0', backgroundImage: 'url(/despensa/interior.webp)', backgroundSize: '100% 100%', display: 'grid', gridTemplateRows: '30.5% 28.5% 29.5%' }}>
-          {SHELVES.map(({ spot, label }, s) => {
-            const items = pantry.filter((p) => spotOf(p, mode) === spot);
-            return (
-              <section key={spot} data-spot={spot} aria-label={label} style={{ position: 'relative', minHeight: 0, padding: '6px 16px 2px', display: 'flex', flexWrap: 'wrap', alignContent: 'flex-end', gap: '8px 4px' }}>
-                <AnimatePresence>
-                  {open &&
-                    items.map((item, i) => (
-                      <motion.div key={item.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 0.25 + s * 0.05 + i * 0.03 }}>
-                        <FoodSticker item={item} onPress={() => onItem(item)} onMove={onMove && ((to) => onMove(item, to))} />
-                      </motion.div>
-                    ))}
-                </AnimatePresence>
-                {open && items.length === 0 && (
-                  <span className="nota" style={{ position: 'absolute', left: 10, bottom: 4, fontSize: 15, opacity: 0.6 }}>{label}</span>
-                )}
-              </section>
-            );
-          })}
+      <div aria-hidden style={{ position: 'absolute', left: '6%', right: '6%', bottom: -12, height: 20, borderRadius: '50%', background: 'rgba(35,39,26,0.25)', filter: 'blur(9px)' }} />
+      <div style={{ position: 'absolute', inset: 0, background: MADERA, borderRadius: 6 }}>
+        {/* Foto casi fotográfica de la despensa por dentro: la comida va de pie sobre sus estantes de madera. */}
+        <div style={{ position: 'absolute', inset: 10, borderRadius: 3, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.1)', overflow: 'hidden', backgroundColor: '#F3E3C0', backgroundImage: `url(${PHOTO})`, backgroundSize: '100% 100%' }}>
+          <StockedShelves scenes={SCENES} geometry={PANTRY_GEOMETRY} photo={PHOTO} height={304} labels={LABELS} itemsAt={(spot) => pantry.filter((p) => spotOf(p, mode) === spot)} open={open} delay={0.25} onItem={onItem} onMove={onMove} onEnter={onEnter} />
         </div>
       </div>
       {(['left', 'right'] as const).map((side) => (
@@ -50,19 +35,17 @@ export function Pantry({ open, onToggle, pantry, onItem, mode, onMove }: { open:
           style={{
             position: 'absolute', top: 0, bottom: 0, width: '50%', [side]: 0,
             transformOrigin: side === 'left' ? '0% 50%' : '100% 50%',
-            background: 'var(--maiz)', border: 'var(--trazo)', cursor: 'pointer',
+            background: MADERA, border: 0, borderRadius: side === 'left' ? '6px 0 0 6px' : '0 6px 6px 0', boxShadow: side === 'left' ? 'inset -1px 0 0 rgba(0,0,0,0.25)' : 'inset 1px 0 0 rgba(0,0,0,0.25)', cursor: 'pointer',
             pointerEvents: open ? 'none' : 'auto', padding: 0, transformStyle: 'preserve-3d',
           }}>
-          <span aria-hidden style={{ position: 'absolute', inset: 18, border: 'var(--trazo)' }} />
-          <span aria-hidden style={{ position: 'absolute', top: '46%', [side === 'left' ? 'right' : 'left']: 14, width: 16, height: 16, borderRadius: 99, background: 'var(--tinta)' }} />
-          {side === 'left' && (
-            <span className="titulo" style={{ position: 'absolute', left: 0, right: 0, top: 40, fontSize: 26, textAlign: 'center', backfaceVisibility: 'hidden' }}>Despensa</span>
-          )}
+          {/* Puerta de cuarterón pintada en el verde de la marca, con tirador de latón. */}
+          <span aria-hidden style={{ position: 'absolute', inset: 16, borderRadius: 2, boxShadow: 'inset 1px 1px 0 rgba(0,0,0,0.22), inset -1px -1px 0 rgba(255,255,255,0.18)' }} />
+          <span aria-hidden style={{ position: 'absolute', top: '44%', [side === 'left' ? 'right' : 'left']: 10, width: 6, height: 38, borderRadius: 3, background: '#C9A86A', boxShadow: '0 1px 2px rgba(0,0,0,0.35)' }} />
         </motion.button>
       ))}
       {open && (
-        <button type="button" onClick={onToggle} className="nota" style={{ position: 'absolute', right: -6, top: -30, background: 'none', border: 0, fontSize: 20, cursor: 'pointer' }}>
-          cerrar
+        <button type="button" onClick={onToggle} style={{ position: 'absolute', right: 0, top: -30, background: 'none', border: 0, fontSize: 15, fontWeight: 700, color: 'var(--oliva)', cursor: 'pointer' }}>
+          Cerrar despensa
         </button>
       )}
     </div>

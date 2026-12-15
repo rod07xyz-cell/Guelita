@@ -16,8 +16,8 @@ export default defineConfig({
         short_name: 'Güelita',
         description: 'Tu güela te dice qué cocinar con lo que tienes en la nevera.',
         lang: 'es',
-        theme_color: '#9ED8C3',
-        background_color: '#9ED8C3',
+        theme_color: '#5B682E',
+        background_color: '#F5ECDD',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

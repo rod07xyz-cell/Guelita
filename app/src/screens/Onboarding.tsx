@@ -10,38 +10,43 @@ const UTENSILS: { id: Utensil; label: string }[] = [
   { id: 'horno', label: 'horno' },
 ];
 
-/** La primera vez: una nota pegada con imán donde la güela te pregunta tres cosas. */
+/** La primera vez: la güela te pregunta tres cosas, con el logo arriba y un formulario limpio. */
 export function Onboarding({ onDone }: { onDone: (p: Profile) => void }) {
   const [name, setName] = useState('');
   const [diet, setDiet] = useState<Diet>('todo');
   const [utensils, setUtensils] = useState<Utensil[]>(['sarten', 'olla', 'micro']);
 
   const chip = (active: boolean) => ({
-    border: 'var(--trazo)', borderRadius: 999, padding: '8px 14px', fontSize: 16, fontWeight: 600,
-    background: active ? 'var(--maiz)' : 'var(--nevera)', cursor: 'pointer',
+    border: active ? '1px solid var(--oliva)' : '1px solid rgba(60,68,30,0.25)', borderRadius: 999, padding: '8px 16px', fontSize: 16, fontWeight: 700,
+    background: active ? 'var(--oliva)' : 'transparent', color: active ? 'var(--crema)' : 'var(--oliva-oscuro)', cursor: 'pointer',
   });
 
   return (
-    <main className="app" style={{ padding: '36px 20px 40px' }}>
-      <h1 className="titulo" style={{ fontSize: 64, color: 'var(--tomate)', WebkitTextStroke: '2px var(--tinta)', textAlign: 'center', rotate: '-3deg' }}>Güelita</h1>
-      <div className="cartel" style={{ marginTop: 28, rotate: '1deg', position: 'relative', padding: '30px 20px 24px' }}>
-        <span aria-hidden className="pegatina-redonda" style={{ position: 'absolute', top: -16, left: '50%', marginLeft: -16, width: 32, height: 32, background: 'var(--tomate)' }} />
-        <p className="nota" style={{ fontSize: 26, margin: '0 0 16px', lineHeight: 1.1 }}>
-          Ay, fi, que no comes bien. Cuéntame tres cosas y yo te digo qué cenar con lo que tengas.
+    <main className="app" style={{ padding: 0, minHeight: '100dvh' }}>
+      <header style={{ background: 'var(--oliva)', padding: '40px 20px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <img src="/marca/icono.png" alt="" width={39} height={45} />
+          <img src="/marca/nombre.png" alt="Güelita" height={45} width={186} />
+        </div>
+        <p style={{ margin: 0, color: 'var(--crema)', fontWeight: 600, fontSize: 15, opacity: 0.85 }}>La comida de la abuela, donde estés</p>
+      </header>
+      <div style={{ padding: '28px 20px 40px' }}>
+        <p style={{ fontSize: 22, fontWeight: 700, color: 'var(--oliva-oscuro)', margin: '0 0 24px', lineHeight: 1.25 }}>
+          Ay, fíu, que no comes bien. Cuéntame tres cosas y te digo qué cenar con lo que tengas.
         </p>
 
-        <label style={{ display: 'block', fontWeight: 800, marginBottom: 6 }} htmlFor="nombre">¿Cómo te llamo?</label>
+        <label style={{ display: 'block', fontWeight: 800, marginBottom: 8, color: 'var(--oliva-oscuro)' }} htmlFor="nombre">¿Cómo te llamo?</label>
         <input id="nombre" value={name} onChange={(e) => setName(e.target.value)} placeholder="Tu nombre"
-          style={{ width: '100%', border: 'var(--trazo)', padding: '12px', fontSize: 18, fontFamily: 'var(--f-texto)', marginBottom: 18, background: 'var(--nevera)' }} />
+          style={{ width: '100%', border: '1px solid rgba(60,68,30,0.25)', borderRadius: 12, padding: '12px 14px', fontSize: 18, fontFamily: 'var(--f-texto)', marginBottom: 22, background: '#FFFDF7', color: 'var(--oliva-oscuro)' }} />
 
-        <p style={{ fontWeight: 800, margin: '0 0 8px' }}>¿Qué comes?</p>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
+        <p style={{ fontWeight: 800, margin: '0 0 8px', color: 'var(--oliva-oscuro)' }}>¿Qué comes?</p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 22 }}>
           {DIETS.map((d) => (
             <button key={d.id} type="button" aria-pressed={diet === d.id} onClick={() => setDiet(d.id)} style={chip(diet === d.id)}>{d.label}</button>
           ))}
         </div>
 
-        <p style={{ fontWeight: 800, margin: '0 0 8px' }}>¿Con qué cocinas?</p>
+        <p style={{ fontWeight: 800, margin: '0 0 8px', color: 'var(--oliva-oscuro)' }}>¿Con qué cocinas?</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
           {UTENSILS.map((u) => (
             <button key={u.id} type="button" aria-pressed={utensils.includes(u.id)} onClick={() => setUtensils(toggle(utensils, u.id))} style={chip(utensils.includes(u.id))}>{u.label}</button>

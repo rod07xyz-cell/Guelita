@@ -4,17 +4,20 @@ Web instalable (PWA) hecha con React 19, Vite y Motion. Dirección visual **B ·
 
 ![Recorrido](../docs/capturas-react/recorrido.gif)
 
-## Nevera y despensa casi fotográficas
+## Nevera llena y viaje a cada balda
 
-| Nevera | Despensa |
-| --- | --- |
-| ![Nevera](../docs/capturas-react/12-nevera-realista.jpg) | ![Despensa](../docs/capturas-react/13-despensa-realista.jpg) |
+![Viaje a las baldas](../docs/capturas-react/viaje-baldas.gif)
 
-- La nevera y la despensa por dentro son fotos casi reales (`public/nevera/interior.webp`, `public/despensa/interior.webp`). Las baldas de la app caen justo sobre las de la foto.
-- Cada alimento usa la foto genérica de su tipo (12 tipos: lácteos, huevos, carne, pescado, verdura, fruta, bebidas, latas, pasta y arroz, congelados, especias y salsas, pan y dulce) en `public/comida/<tipo>.webp`, con su nombre en una etiqueta de cinta. Lo que la app no conoce va al tipo más parecido (`src/lib/category.ts`).
-- Botones, letras, avisos de caducidad y notas de la güela siguen siendo de la dirección B.
-- Debajo de la nevera eliges **Ordenada** (cada cosa en su balda) o **A mi manera** (arrastras cada cosa a la balda que quieras y la app lo recuerda).
-- Las fotos se generaron con IA (GPT Image en Higgsfield), sin marcas ni texto.
+| Nevera llena | Balda de cerca | Puerta | Despensa |
+| --- | --- | --- | --- |
+| ![Nevera](../docs/capturas-react/20-nevera-llena.jpg) | ![Balda](../docs/capturas-react/21-balda-de-cerca.jpg) | ![Puerta](../docs/capturas-react/24-puerta-de-cerca.jpg) | ![Despensa](../docs/capturas-react/22-despensa-llena.jpg) |
+
+- **La comida es parte de la foto, no recortes sueltos.** Hay una foto vacía de la nevera, de la puerta por dentro y de la despensa (`public/nevera/dentro.webp`, `puerta-dentro.webp`, `public/despensa/dentro.webp`). Las fotos "llenas" son esa misma foto editada con comida colocada (`escena-*.webp`), así que encajan al píxel.
+- **Según lo que haya**: cada balda enseña el trozo de la foto que mejor cuenta lo que tienes en ella: la que comparte más tipos de comida y, si tienes poca cosa, la versión con poca comida (`src/data/shelfScenes.ts`, lista `SCENES`). Si una balda está vacía se ve vacía. Para añadir combinaciones: generar otra edición de la foto vacía y añadir una línea a `SCENES`.
+- **Viaje a la balda**: toca una balda y la cámara se mete dentro: arriba la misma foto ampliada y debajo la lista ordenada de lo que hay, con lo que caduca. Desliza arriba o abajo (o flechas del teclado) para cambiar de balda; el mapa pequeño dice dónde estás. "Volver" (o Esc) te saca.
+- Estilo con la marca: oliva, crema y terracota, letra Nunito y el logo real; sin cuadros ni imanes.
+- Dónde está cada balda dentro de las fotos: `src/data/geometry.ts`. Fotos generadas con IA (GPT Image en Higgsfield), sin marcas ni texto.
+- Con "reducir movimiento" el viaje es un simple fundido.
 
 ## Qué hace ya
 
@@ -22,7 +25,7 @@ Web instalable (PWA) hecha con React 19, Vite y Motion. Dirección visual **B ·
 - **Vaciar la bolsa**: dices o escribes lo que compraste, va cayendo en una bolsa de papel y al vaciarla cada cosa vuela a su balda.
 - **¿Qué ceno hoy?**: la güela pone un plato grande en la mesa y dos más pequeños al lado, priorizando lo que caduca.
 - **Receta** con lo que tienes y lo que falta, y "¡Lo he cocinado!", que descuenta de la nevera.
-- **Imanes de la puerta**: platos esta semana, cosas salvadas y semanas seguidas.
+- **Tu semana**: platos esta semana, cosas salvadas y semanas seguidas, debajo de la nevera.
 - **Repaso semanal**: la güela pregunta cosa por cosa si aún la tienes.
 - Toca un alimento para marcar "queda poco" o "se acabó".
 
@@ -51,7 +54,7 @@ npm run build     # genera la web instalable en dist/
 
 ## Dónde está cada cosa
 
-- `src/components/`: nevera, despensa, pegatina de alimento, hoja que sube.
+- `src/components/`: nevera, despensa, comida colocada (`PlacedFood`), baldas llenas (`StockedShelves`), viaje a la balda (`ShelfJourney`), pegatina de la bolsa, hoja que sube.
 - `src/screens/`: bolsa, mesa, receta, alimento, repaso y bienvenida.
 - `src/lib/`: lector de la compra, recomendador, sitio de cada alimento (`placement.ts`), frases de la güela.
 - `src/data/`: catálogo de ingredientes y recetas.
