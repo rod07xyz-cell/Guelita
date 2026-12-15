@@ -12,7 +12,8 @@ export type SceneGroup =
   | 'leche' | 'huevos' | 'salsas'
   | 'latas' | 'especias' | 'pasta' | 'pan' | 'tuberculos';
 
-export type Level = 'poco' | 'lleno';
+export type Level = 'poco' | 'medio' | 'lleno';
+const LEVELS: Level[] = ['poco', 'medio', 'lleno'];
 
 export type Scene = { spot: Spot; level: Level; groups: SceneGroup[]; src: string };
 
@@ -35,15 +36,15 @@ export function sceneGroupOf(item: Pick<PantryItem, 'ingredientId'>): SceneGroup
   return (item.ingredientId && GROUP_BY_ID[item.ingredientId]) || 'otros';
 }
 
-/** A partir de 4 cosas (o 3 si alguna es de sobra) la balda se ve llena. */
+/** Menos de 2 cosas: poco. Entre 2 y 3: media balda. A partir de 4 cosas (o 3 si alguna es de sobra): llena. */
 export function levelOf(items: Pick<PantryItem, 'stock'>[]): Level {
   const peso = items.reduce((a, i) => a + (i.stock === 'poco' ? 0.5 : 1), 0);
-  return peso >= 3.5 ? 'lleno' : 'poco';
+  return peso >= 3.5 ? 'lleno' : peso >= 2 ? 'medio' : 'poco';
 }
 
 /**
  * La foto que mejor cuenta lo que hay: la que más grupos comparte con lo que tienes
- * (resta si falta alguno tuyo o enseña alguno que no tienes) y suma si es del mismo nivel (poco o lleno).
+ * (resta si falta alguno tuyo o enseña alguno que no tienes) y suma si es del mismo nivel (poco, medio o lleno; el nivel vecino suma la mitad).
  */
 export function pickScene(scenes: Scene[], spot: Spot, items: Pick<PantryItem, 'ingredientId' | 'stock'>[]): Scene | null {
   if (items.length === 0) return null;
@@ -56,7 +57,7 @@ export function pickScene(scenes: Scene[], spot: Spot, items: Pick<PantryItem, '
     const comunes = [...have].filter((g) => shown.has(g)).length;
     const faltan = [...have].filter((g) => !shown.has(g)).length;
     const sobran = s.groups.length - comunes;
-    return (s.level === level ? 4 : 0) + comunes * 3 - faltan * 2 - sobran;
+    return Math.max(0, 4 - 2 * Math.abs(LEVELS.indexOf(s.level) - LEVELS.indexOf(level))) + comunes * 3 - faltan * 2 - sobran;
   };
   return mine.reduce((best, s) => (score(s) > score(best) ? s : best));
 }

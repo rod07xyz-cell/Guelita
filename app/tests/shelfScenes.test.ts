@@ -23,7 +23,18 @@ describe('qué foto de balda se enseña', () => {
     expect(pickScene(SC, 'balda-1', [it_('yogur'), it_('jamon')])?.src).toBe('lleno-lacteos+embutido');
   });
   it('lo que queda poco pesa la mitad', () => {
-    expect(levelOf([it_('a', 'poco'), it_('b', 'poco'), it_('c'), it_('d')])).toBe('poco');
+    expect(levelOf([it_('a', 'poco'), it_('b', 'poco'), it_('c'), it_('d')])).toBe('medio');
+    expect(levelOf([it_('a', 'poco'), it_('b', 'poco')])).toBe('poco');
+  });
+  it('tres niveles: poco, media balda y llena', () => {
+    expect(levelOf([it_('a')])).toBe('poco');
+    expect(levelOf([it_('a'), it_('b'), it_('c')])).toBe('medio');
+    expect(levelOf([it_('a'), it_('b'), it_('c'), it_('d')])).toBe('lleno');
+  });
+  it('con el mismo contenido prefiere el nivel exacto y, si no, el vecino', () => {
+    const L = [s('poco', ['lacteos']), s('medio', ['lacteos']), s('lleno', ['lacteos'])];
+    expect(pickScene(L, 'balda-1', [it_('yogur'), it_('queso')])?.src).toBe('medio-lacteos');
+    expect(pickScene([L[0], L[2]], 'balda-1', [it_('yogur'), it_('queso')])?.src).toBe('poco-lacteos');
   });
   it('sin fotos para esa balda: null', () => {
     expect(pickScene(SC, 'cajon', [it_('tomate')])).toBeNull();
