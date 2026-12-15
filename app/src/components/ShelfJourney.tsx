@@ -185,7 +185,7 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
               <span aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 250, pointerEvents: 'none', backgroundImage: `url(${shelf.bg})`, backgroundSize: 'cover', backgroundPosition: 'center', clipPath: `inset(${shelf.glass}% 0 0 0)`, opacity: 0.4 }} />
             )}
             {!shot && items.length === 0 && (
-              <p className="nota cartel" style={{ position: 'absolute', left: 24, right: 24, top: '38%', margin: 0, fontSize: 24, textAlign: 'center', rotate: '-2deg' }}>{shelf.empty}</p>
+              <p className="nota cartel" style={{ position: 'absolute', left: 24, right: 24, top: '38%', margin: 0, fontSize: 20, textAlign: 'center' }}>{shelf.empty}</p>
             )}
           </motion.div>
         </AnimatePresence>
