@@ -1,9 +1,11 @@
-import { LayoutGroup, motion } from 'motion/react';
-import { useMemo, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { useMemo, useRef, useState } from 'react';
 
 import { Fridge } from '@/components/Fridge';
 import { Pantry } from '@/components/Pantry';
+import { ShelfJourney } from '@/components/ShelfJourney';
 import { getRecipe, RECIPES } from '@/data/recipes';
+import { FRIDGE_SHELVES, PANTRY_SHELVES } from '@/data/shelves';
 import type { PantryItem, Recipe } from '@/data/types';
 import { greeting } from '@/lib/abuela';
 import { daysSince } from '@/lib/dates';
@@ -20,6 +22,8 @@ import { nowIso, useStore } from '@/store/StoreProvider';
 import type { NewItem } from '@/store/state';
 
 type Sheet = 'bolsa' | 'mesa' | 'repaso' | null;
+/** Dentro de qué balda estás mirando de cerca, y desde dónde arrancó el viaje. */
+type Journey = { place: 'nevera' | 'despensa'; index: number; rects: Partial<Record<Spot, DOMRect>>; box: DOMRect };
 
 export default function App() {
   const { state, dispatch } = useStore();
@@ -29,6 +33,10 @@ export default function App() {
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [itemId, setItemId] = useState<string | null>(null);
   const [seed] = useState(() => Math.floor(Math.random() * 1000));
+  const [journey, setJourney] = useState<Journey | null>(null);
+  const fridgeBox = useRef<HTMLDivElement>(null);
+  const pantryBox = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
 
   const stats = useMemo(() => computeStats(state.cookLog), [state.cookLog]);
   const suggestions = useMemo(() => (sheet === 'mesa' ? suggest(RECIPES, state.pantry, state.profile) : []), [sheet, state.pantry, state.profile]);
@@ -50,6 +58,25 @@ export default function App() {
   const openItem = (p: PantryItem) => setItemId(p.id);
   const libre = state.fridgeMode === 'libre';
   const moveTo = libre ? (p: PantryItem, spot: Spot) => dispatch({ type: 'moveItem', id: p.id, spot }) : undefined;
+  const enter = (place: Journey['place']) => (spot: Spot, from: DOMRect) => {
+    const shelves = place === 'nevera' ? FRIDGE_SHELVES : PANTRY_SHELVES;
+    const el = (place === 'nevera' ? fridgeBox : pantryBox).current;
+    if (!el) return;
+    // Se apunta dónde está cada balda antes de acercarse, para volver luego a la balda en la que estés.
+    const rects: Journey['rects'] = { [spot]: from };
+    el.querySelectorAll<HTMLElement>('[data-spot]').forEach((n) => {
+      const sp = n.dataset.spot as Spot;
+      if (sp !== spot && !rects[sp]) rects[sp] = n.getBoundingClientRect();
+    });
+    setJourney({ place, index: Math.max(0, shelves.findIndex((s) => s.spot === spot)), rects, box: el.getBoundingClientRect() });
+  };
+  const journeyShelves = journey?.place === 'despensa' ? PANTRY_SHELVES : FRIDGE_SHELVES;
+  const journeyFrom = journey ? journey.rects[journeyShelves[journey.index].spot] ?? null : null;
+  // La cocina se acerca hacia la balda en la que estás mientras la escena se abre encima.
+  const origin = journey && journeyFrom ? `${journeyFrom.left + journeyFrom.width / 2 - journey.box.left}px ${journeyFrom.top + journeyFrom.height / 2 - journey.box.top}px` : '50% 50%';
+  const zoomed = (place: Journey['place']) => (journey?.place === place && !reduce ? { scale: 2.2, opacity: 0.4 } : { scale: 1, opacity: 1 });
+  const zoomTransition = { type: 'spring' as const, stiffness: 140, damping: 22 };
+
   const urgent = state.pantry.filter((p) => p.expiresAt && daysSince(p.expiresAt) >= -1).length;
 
   return (
@@ -60,7 +87,9 @@ export default function App() {
           <span className="nota" style={{ fontSize: 22 }}>{greeting(state.profile.name || undefined)}</span>
         </header>
 
+        <motion.div ref={fridgeBox} animate={zoomed('nevera')} transition={zoomTransition} style={{ transformOrigin: journey?.place === 'nevera' ? origin : '50% 50%' }}>
         <Fridge
+          onEnter={enter('nevera')}
           open={fridgeOpen}
           onToggle={() => setFridgeOpen((o) => !o)}
           pantry={state.pantry}
@@ -85,6 +114,7 @@ export default function App() {
             </>
           }
         />
+        </motion.div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, gap: 10 }}>
           <div role="radiogroup" aria-label="Cómo ordenas la nevera" style={{ display: 'flex', border: 'var(--trazo)', background: 'var(--nevera)' }}>
             {(['ordenada', 'libre'] as const).map((m) => (
@@ -99,12 +129,16 @@ export default function App() {
             <button type="button" onClick={() => setFridgeOpen(false)} className="nota" style={{ background: 'none', border: 0, fontSize: 22, cursor: 'pointer' }}>cerrar la nevera</button>
           )}
         </div>
-        {libre && fridgeOpen && (
-          <p className="nota" style={{ fontSize: 19, margin: '8px 0 0' }}>Arrastra cada cosa a donde la tengas tú, que yo me acuerdo.</p>
+        {fridgeOpen && (
+          <p className="nota" style={{ fontSize: 19, margin: '8px 0 0' }}>
+            {libre ? 'Arrastra cada cosa a donde la tengas tú, que yo me acuerdo.' : 'Toca una balda y te meto dentro, a verla de cerca.'}
+          </p>
         )}
 
         <div style={{ height: 50 }} />
-        <Pantry open={pantryOpen} onToggle={() => setPantryOpen((o) => !o)} pantry={state.pantry} onItem={openItem} mode={state.fridgeMode} onMove={moveTo} />
+        <motion.div ref={pantryBox} animate={zoomed('despensa')} transition={zoomTransition} style={{ transformOrigin: journey?.place === 'despensa' ? origin : '50% 50%' }}>
+          <Pantry open={pantryOpen} onToggle={() => setPantryOpen((o) => !o)} pantry={state.pantry} onItem={openItem} mode={state.fridgeMode} onMove={moveTo} onEnter={enter('despensa')} />
+        </motion.div>
 
         {toReview.length > 0 && (
           <motion.button type="button" onClick={() => setSheet('repaso')} whileTap={{ scale: 0.97 }} className="cartel"
@@ -120,6 +154,22 @@ export default function App() {
           <button type="button" className="boton" style={{ flex: 1, fontSize: 18, padding: 0, boxShadow: '4px 4px 0 var(--nevera)' }} onClick={() => setSheet('mesa')}>¿Qué ceno hoy?</button>
         </div>
       </nav>
+
+      <AnimatePresence>
+        {journey && (
+          <ShelfJourney
+            key={journey.place}
+            place={journey.place}
+            shelves={journeyShelves}
+            index={journey.index}
+            onIndex={(index) => setJourney((j) => (j ? { ...j, index } : j))}
+            from={journeyFrom}
+            itemsAt={(spot) => state.pantry.filter((p) => spotOf(p, state.fridgeMode) === spot)}
+            onItem={openItem}
+            onClose={() => setJourney(null)}
+          />
+        )}
+      </AnimatePresence>
 
       <Bag open={sheet === 'bolsa'} onClose={() => setSheet(null)} onEmpty={empty} />
       <Table open={sheet === 'mesa'} onClose={() => setSheet(null)} suggestions={suggestions} seed={seed}

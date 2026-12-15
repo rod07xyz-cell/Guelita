@@ -3,6 +3,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import type { PantryItem } from '@/data/types';
 import { spotOf, type FridgeMode, type Spot } from '@/lib/placement';
 
+import { overlap } from '@/lib/shelfLayout';
+
+import { EnterTab } from './Fridge';
 import { FoodSticker } from './FoodSticker';
 
 const SHELVES: { spot: Spot; label: string }[] = [
@@ -12,26 +15,30 @@ const SHELVES: { spot: Spot; label: string }[] = [
 ];
 
 /** El armario de la despensa: dos puertas de madera pintada que se abren hacia fuera. */
-export function Pantry({ open, onToggle, pantry, onItem, mode, onMove }: { open: boolean; onToggle: () => void; pantry: PantryItem[]; onItem: (i: PantryItem) => void; mode: FridgeMode; onMove?: (i: PantryItem, s: Spot) => void }) {
+export function Pantry({ open, onToggle, pantry, onItem, mode, onMove, onEnter }: { open: boolean; onToggle: () => void; pantry: PantryItem[]; onItem: (i: PantryItem) => void; mode: FridgeMode; onMove?: (i: PantryItem, s: Spot) => void; onEnter?: (s: Spot, r: DOMRect) => void }) {
   return (
     <div style={{ position: 'relative', width: 320, height: 330, margin: '0 auto', perspective: 1400 }}>
       <div style={{ position: 'absolute', inset: 0, background: 'var(--maiz)', border: 'var(--trazo)', boxShadow: '8px 8px 0 var(--tinta)' }}>
         {/* Foto casi fotográfica de la despensa por dentro: cada sección acaba justo encima de su balda de madera. */}
-        <div style={{ position: 'absolute', inset: 10, border: 'var(--trazo)', backgroundColor: '#F3E3C0', backgroundImage: 'url(/despensa/interior.webp)', backgroundSize: '100% 100%', display: 'grid', gridTemplateRows: '30.5% 28.5% 29.5%' }}>
+        <div style={{ position: 'absolute', inset: 10, border: 'var(--trazo)', backgroundColor: '#F3E3C0', backgroundImage: 'url(/despensa/interior.webp)', backgroundSize: '100% 100%', display: 'grid', gridTemplateRows: '30.5% 28.5% 29.5%', gridTemplateColumns: 'minmax(0, 1fr)' }}>
           {SHELVES.map(({ spot, label }, s) => {
             const items = pantry.filter((p) => spotOf(p, mode) === spot);
             return (
-              <section key={spot} data-spot={spot} aria-label={label} style={{ position: 'relative', minHeight: 0, padding: '6px 16px 2px', display: 'flex', flexWrap: 'wrap', alignContent: 'flex-end', gap: '8px 4px' }}>
+              <section key={spot} data-spot={spot} aria-label={label}
+                onClick={(e) => { if (open && onEnter && e.target === e.currentTarget) onEnter(spot, e.currentTarget.getBoundingClientRect()); }}
+                style={{ position: 'relative', minHeight: 0, padding: '6px 30px 2px 16px', display: 'flex', flexWrap: 'nowrap', alignItems: 'flex-end', cursor: open && onEnter ? 'zoom-in' : undefined }}>
                 <AnimatePresence>
                   {open &&
                     items.map((item, i) => (
-                      <motion.div key={item.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 0.25 + s * 0.05 + i * 0.03 }}>
+                      <motion.div key={item.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 0.25 + s * 0.05 + i * 0.03 }}
+                        style={{ marginLeft: i === 0 ? 0 : overlap(items.length, 240), zIndex: i % 2 ? 1 : 2, flexShrink: 0 }}>
                         <FoodSticker item={item} onPress={() => onItem(item)} onMove={onMove && ((to) => onMove(item, to))} />
                       </motion.div>
                     ))}
                 </AnimatePresence>
+                {open && onEnter && <EnterTab label={label} onPress={(r) => onEnter(spot, r)} />}
                 {open && items.length === 0 && (
-                  <span className="nota" style={{ position: 'absolute', left: 10, bottom: 4, fontSize: 15, opacity: 0.6 }}>{label}</span>
+                  <span className="nota" style={{ position: 'absolute', left: 10, bottom: 4, fontSize: 15, opacity: 0.6, pointerEvents: 'none' }}>{label}</span>
                 )}
               </section>
             );
