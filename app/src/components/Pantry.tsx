@@ -1,13 +1,13 @@
 import { motion } from 'motion/react';
 
-import { PANTRY_GEOMETRY } from '@/data/geometry';
+import { PANTRY_GEOMETRY, PANTRY_PHOTO } from '@/data/geometry';
 import { SCENES } from '@/data/shelfScenes';
 import type { PantryItem } from '@/data/types';
 import { spotOf, type FridgeMode, type Spot } from '@/lib/placement';
 
 import { StockedShelves } from './StockedShelves';
 
-const PHOTO = '/despensa/interior.webp';
+const PHOTO = PANTRY_PHOTO;
 /** Madera pintada en el oliva de la marca. */
 const MADERA = 'var(--oliva)';
 const LABELS: Partial<Record<Spot, string>> = { 'despensa-1': 'latas, botes y especias', 'despensa-2': 'pasta, arroz y legumbre', 'despensa-3': 'patatas, cebollas y fruta' };

@@ -5,7 +5,7 @@ import { Fridge } from '@/components/Fridge';
 import { Pantry } from '@/components/Pantry';
 import { ShelfJourney } from '@/components/ShelfJourney';
 import { getRecipe, RECIPES } from '@/data/recipes';
-import { FRIDGE_ASPECT, FRIDGE_GEOMETRY, FRIDGE_PHOTO } from '@/data/geometry';
+import { shelfPhoto } from '@/data/geometry';
 import { pickScene, SCENES } from '@/data/shelfScenes';
 import { FRIDGE_SHELVES, PANTRY_SHELVES } from '@/data/shelves';
 import type { PantryItem, Recipe } from '@/data/types';
@@ -172,10 +172,10 @@ export default function App() {
             onItem={openItem}
             onClose={() => setJourney(null)}
             photo={(spot) => {
-              const g = journey.place === 'nevera' ? FRIDGE_GEOMETRY[spot] : undefined;
+              const g = shelfPhoto(spot);
               if (!g) return null;
               const items = state.pantry.filter((p) => spotOf(p, state.fridgeMode) === spot);
-              return { src: pickScene(SCENES, spot, items)?.src ?? FRIDGE_PHOTO, band: g.band, aspect: FRIDGE_ASPECT };
+              return { src: pickScene(SCENES, spot, items)?.src ?? g.base, band: g.band, aspect: g.aspect };
             }}
           />
         )}

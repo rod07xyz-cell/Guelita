@@ -1,12 +1,11 @@
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 
-import { FRIDGE_GEOMETRY, FRIDGE_PHOTO } from '@/data/geometry';
-import { SCENES } from '@/data/shelfScenes';
+import { DOOR_PHOTO, FRIDGE_GEOMETRY, FRIDGE_PHOTO } from '@/data/geometry';
+import { pickScene, SCENES } from '@/data/shelfScenes';
 import type { PantryItem } from '@/data/types';
 import { spotOf, type FridgeMode, type Spot } from '@/lib/placement';
 
-import { PlacedFood } from './PlacedFood';
 import { StockedShelves } from './StockedShelves';
 
 type Props = {
@@ -29,13 +28,14 @@ const H = 574;
 const INNER_H = H - 20;
 const PHOTO = FRIDGE_PHOTO;
 const DOOR_OUT = '/nevera/puerta-fuera.webp';
-const DOOR_IN = '/nevera/puerta-dentro.webp';
 /** Color del casco de la nevera, el blanco roto de las fotos. */
 const CASCO = '#F4F0E8';
 const LABELS: Partial<Record<Spot, string>> = { congelador: 'congelador', 'balda-1': 'balda de arriba', 'balda-2': 'balda del medio', 'balda-3': 'balda de abajo', cajon: 'cajón de verduras' };
 
 export function Fridge({ open, onToggle, pantry, onItem, doorFront, mode, onMove, onEnter }: Props) {
   const at = (spot: Spot) => pantry.filter((p) => spotOf(p, mode) === spot);
+  // La puerta por dentro también es una foto: la de las bandejas con lo que más se parece a lo que hay.
+  const doorScene = pickScene(SCENES, 'puerta', at('puerta'));
 
   return (
     <div style={{ position: 'relative', width: W, height: H, perspective: 1900, margin: '0 auto' }}>
@@ -75,26 +75,12 @@ export function Fridge({ open, onToggle, pantry, onItem, doorFront, mode, onMove
           {doorFront}
         </div>
         <div
-          style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)', background: `${CASCO} url(${DOOR_IN}) center / cover`, border: '1px solid #D9D1C2', borderRadius: 14, pointerEvents: open ? 'auto' : 'none' }}>
-          <DoorShelf onEnter={onEnter} onMove={onMove} top={150} items={at('puerta').slice(0, 3)} onItem={onItem} open={open} />
-          <DoorShelf onEnter={onEnter} onMove={onMove} top={330} items={at('puerta').slice(3)} onItem={onItem} open={open} />
+          style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)', background: `${CASCO} url(${doorScene?.src ?? DOOR_PHOTO}) center / 100% 100%`, border: '1px solid #D9D1C2', borderRadius: 14, overflow: 'hidden', pointerEvents: open ? 'auto' : 'none' }}>
+          <button type="button" aria-label="Ver de cerca: puerta" disabled={!open || !onEnter}
+            onClick={(e) => onEnter?.('puerta', e.currentTarget.getBoundingClientRect())}
+            style={{ position: 'absolute', inset: 0, background: 'transparent', border: 0, cursor: 'zoom-in' }} />
         </div>
       </motion.div>
-    </div>
-  );
-}
-
-function DoorShelf({ onEnter, onMove, top, items, onItem, open }: { onEnter?: (s: Spot, r: DOMRect) => void; onMove?: (i: PantryItem, s: Spot) => void; top: number; items: PantryItem[]; onItem: (i: PantryItem) => void; open: boolean }) {
-  // Bandeja de la puerta: la comida de pie dentro y el frontal de plástico por delante, tapando la parte de abajo.
-  return (
-    <div data-spot="puerta" onClick={(e) => { if (open && onEnter) onEnter('puerta', e.currentTarget.getBoundingClientRect()); }}
-      style={{ cursor: onEnter && open ? 'zoom-in' : undefined, position: 'absolute', left: 14, right: 14, top, height: 92, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: '0 8px 10px', transform: 'scaleX(-1)' }}>
-      {open && items.map((item, i) => (
-        <div key={item.id} style={{ transform: 'scaleX(-1)', marginLeft: i ? -10 : 0 }} onClick={(e) => e.stopPropagation()}>
-          <PlacedFood item={item} h={62} onPress={() => onItem(item)} onMove={onMove && ((to) => onMove(item, to))} />
-        </div>
-      ))}
-      <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 38, background: 'rgba(255,253,247,0.86)', border: 'var(--trazo)', pointerEvents: 'none' }} />
     </div>
   );
 }

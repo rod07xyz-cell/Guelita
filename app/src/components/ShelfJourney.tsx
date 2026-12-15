@@ -52,10 +52,12 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
   const shelf = shelves[index];
   // Con foto real: la misma foto de la nevera ampliada hasta que la balda llena el ancho (y algo más).
   const shot = photo?.(shelf.spot) ?? null;
-  const zoom = 1.45;
+  const cut: [number, number] = shot ? [Math.max(0, shot.band[0] - 2), Math.min(100, shot.band[1] + 1)] : [0, 100];
+  // Se amplía la balda un 45 %, salvo que sea tan alta (la puerta) que no dejara sitio a la lista de abajo.
+  const maxSceneH = window.innerHeight - BAR - 280;
+  const zoom = shot ? Math.min(1.45, (maxSceneH * shot.aspect * 100) / (vw * (cut[1] - cut[0]))) : 1.45;
   const photoW = vw * zoom;
   const photoH = shot ? photoW / shot.aspect : 0;
-  const cut: [number, number] = shot ? [Math.max(0, shot.band[0] - 2), Math.min(100, shot.band[1] + 1)] : [0, 100];
   const sceneH = shot ? (photoH * (cut[1] - cut[0])) / 100 : Math.min(window.innerHeight - BAR - 150, vw * 1.25);
 
   const go = (to: number) => {
@@ -162,7 +164,7 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
             style={{
               position: 'absolute', inset: 0, touchAction: 'none',
               ...(shot
-                ? { backgroundImage: `url(${shot.src})`, backgroundSize: `${photoW}px ${photoH}px`, backgroundPosition: `${-(photoW - vw) / 2}px ${(-photoH * cut[0]) / 100}px` }
+                ? { backgroundImage: `url(${shot.src})`, backgroundRepeat: 'no-repeat', backgroundSize: `${photoW}px ${photoH}px`, backgroundPosition: `${-(photoW - vw) / 2}px ${(-photoH * cut[0]) / 100}px` }
                 : { backgroundImage: `url(${shelf.bg})`, backgroundSize: 'cover', backgroundPosition: 'center' }),
             }}>
             {!shot && slots.map((slot, i) => {
