@@ -1,21 +1,20 @@
 # Fase 3 · Entrevistas de validación
 
-Dec 2, 2026 · @Carlos
+Dec 2, 2026 · actualizado el 15 dic 2026 (pivote a solo app) · @Carlos
 
 ## 1. Qué queremos aprender (y qué no)
 
 El objetivo de esta fase no es que a la gente le guste la idea. Es comprobar si el problema existe, con qué frecuencia, cuánto duele y si alguien se compromete con algo real. Al final de la fase tienes que poder decir "sigo", "ajusto" o "paro" con datos.
 
-Hipótesis que vamos a poner a prueba:
+Hipótesis que vamos a poner a prueba (la H6, sobre el objeto físico, se retiró el 15 dic: el gadget no se lanza):
 
 | # | Hipótesis | Por qué importa |
 | --- | --- | --- |
 | H1 | A los estudiantes fuera de casa les cuesta decidir qué cocinar y acaban repitiendo siempre lo mismo, varias veces por semana. | Es el dolor principal. Si no existe, no hay negocio. |
-| H2 | Saber qué tienen en la nevera antes de llegar a casa (o al súper) les ahorra dinero o tiempo de forma que les importa. | Justifica el inventario siempre registrado. |
-| H3 | Registrar lo que entra y sale de la nevera puede hacerse con tan poco esfuerzo que lo mantendrían más de 2 semanas. | Es el mayor riesgo técnico y de hábito del producto. |
-| H4 | En residencias con cocina compartida, cada estudiante tiene un espacio propio identificable (balda, taquilla, cajón), así que el inventario por persona tiene sentido. | Si la comida está mezclada, el gadget no sabe de quién es cada cosa. |
+| H2 | Saber qué tienen en la nevera antes de llegar a casa (o al súper) les ahorra dinero o tiempo de forma que les importa. | Justifica una app que sabe lo que hay antes de llegar. |
+| H3 | Registrar lo que entra y sale de la nevera puede hacerse con tan poco esfuerzo que lo mantendrían más de 2 semanas. | Es el mayor riesgo del producto: sin gadget, el registro depende de que el estudiante lo haga con dictado y toques rápidos. |
+| H4 | En residencias con cocina compartida, cada estudiante tiene un espacio propio identificable (balda, taquilla, cajón), así que el inventario por persona tiene sentido. | Si la comida está mezclada, la app no sabe de quién es cada cosa y hay que diseñar un inventario compartido. |
 | H5 | Alguien paga: el estudiante, sus padres o la residencia. | Sin pagador no hay empresa, solo un proyecto. |
-| H6 | Un objeto físico (botón "chef asistente") aporta algo que una app gratis no da. | Es tu diferencial frente a SuperCook, chats de IA y apps españolas. |
 
 Qué NO buscamos: opiniones sobre el diseño, nombres, colores ni "¿lo usarías?". Eso no vale nada en esta fase.
 
@@ -70,14 +69,14 @@ Formato: presencial o videollamada, 1 a 1, sin grupos. Graba solo si te dejan; s
 
 ### Cierre y compromiso (3 min)
 
-Solo aquí, y en una frase, puedes contar lo que estás haciendo: "Estoy pensando en un aparato pequeño en la nevera que sabe lo que tienes y te dice qué cocinar con eso." Después observa, no vendas.
+Solo aquí, y en una frase, puedes contar lo que estás haciendo: "Estoy haciendo una app que sabe lo que tienes en la nevera y te dice qué cocinar con eso." Después observa, no vendas.
 
 17. ¿Qué es lo primero que te preocuparía de algo así?
 18. **Petición de compromiso** (elige una según la conversación):
     - "¿Te puedo avisar cuando haya un prototipo para probarlo una semana?" (deja email o teléfono)
     - "¿Conoces a 2 personas que vivan como tú con las que pueda hablar?"
     - "¿Me presentarías al responsable de tu residencia?"
-    - Más adelante: "¿Reservarías uno por 5 € reembolsables?"
+    - Más adelante: "¿Te apuntas a la lista de espera de la app con tu email?"
 
 Apunta qué compromiso dio. Si dijo "sí, claro" pero no dejó nada, cuenta como "no".
 
@@ -91,7 +90,7 @@ Objetivo: saber si la residencia sufre el problema (comida tirada, conflictos, q
 4. ¿Cuándo fue la última vez que tuvisteis que intervenir por algo de la cocina? ¿Qué hicisteis?
 5. ¿Ofrecéis algo a los residentes sobre alimentación o hábitos (talleres, guías)? ¿Quién lo paga?
 6. ¿Quién decide si se instala algo nuevo en la cocina? ¿Hay presupuesto para mejoras de este tipo?
-7. **Compromiso:** "¿Nos dejaríais probar 5 unidades durante un mes con residentes voluntarios?" o "¿Con quién debería hablar para eso?"
+7. **Compromiso:** "¿Nos dejaríais probar la app durante un mes con residentes voluntarios?" o "¿Con quién debería hablar para eso?"
 
 ## 5. Plan de reclutamiento
 
@@ -156,16 +155,15 @@ Defínelo **antes** de empezar, para no reinterpretar los datos a favor de la id
 | --- | --- | --- |
 | H1 Dolor "qué cocino" | 60 % o más cuenta un episodio reciente sin que tú lo sugieras y ha buscado soluciones (recetas, vídeos, preguntar). | Menos del 40 % lo menciona o le da igual repetir. |
 | H2 Saber qué hay antes de llegar | 50 % o más cuenta un caso concreto del último mes (compra duplicada, comida tirada, llegar sin cena). | Casi nadie recuerda un caso concreto o compran a diario sin plan y les va bien. |
-| H3 Registro sin esfuerzo | Alguno ha mantenido algún sistema de control más de 2 semanas, o describen lo que les hizo abandonar y es resoluble con el gadget. | Nadie ha mantenido nada más de unos días y la razón es "me da pereza apuntar". No mata la idea, pero obliga a que el registro sea casi automático. |
-| H4 Propiedad en cocina compartida | En la mayoría de residencias hay baldas o taquillas propias. | Neveras totalmente mezcladas en la mayoría. Habría que rediseñar el gadget para ese caso. |
+| H3 Registro sin esfuerzo | Alguno ha mantenido algún sistema de control más de 2 semanas, o describen lo que les hizo abandonar y es resoluble con la app (dictado, toques rápidos, descuento al cocinar). | Nadie ha mantenido nada más de unos días y la razón es "me da pereza apuntar". No mata la idea, pero obliga a que el registro sea casi automático. |
+| H4 Propiedad en cocina compartida | En la mayoría de residencias hay baldas o taquillas propias. | Neveras totalmente mezcladas en la mayoría. Habría que diseñar un inventario compartido en la app. |
 | H5 Alguien paga | 30 % o más de estudiantes da un compromiso real (contacto para piloto, presenta a otros) y al menos 1 residencia acepta hablar de piloto. | 0 compromisos de estudiantes y ninguna residencia interesada. |
-| H6 Valor del objeto físico | Reacciones espontáneas del tipo "esto en la nevera sí lo usaría porque…", ligadas a algo que hacen hoy. | Preguntan "¿y por qué no una app?" y no saben qué aportaría el aparato. |
 
 **Decisión al final de la fase:**
 
-- **Seguir:** H1, H2 y H5 validadas. Pasamos a la Fase 4 con lo aprendido de H3, H4 y H6.
+- **Seguir:** H1, H2 y H5 validadas. Pasamos a la Fase 4 con lo aprendido de H3 y H4.
 - **Ajustar:** H1 validada pero H2 o H5 flojas. El dolor existe pero hay que cambiar solución o pagador.
-- **Parar o pivotar:** H1 invalidada. Sin dolor, ningún gadget lo arregla.
+- **Parar o pivotar:** H1 invalidada. Sin dolor, ninguna app lo arregla.
 
 ## 8. Plantilla para anotar cada entrevista
 
@@ -182,7 +180,6 @@ Copia esta tabla por cada entrevista (en una hoja de cálculo, una fila por pers
 | H3 Registro | ¿Ha llevado control alguna vez? ¿Cuánto duró? ¿Por qué lo dejó? |
 | H4 Cocina | Balda/taquilla propia o todo mezclado. Conflictos. |
 | H5 Dinero | Quién paga la comida. Gasto en delivery. Suscripciones actuales. |
-| H6 Gadget | Primera reacción y primera preocupación (literal) |
 | Compromiso | Ninguno / contacto para piloto / presentó a otros / presentó a residencia |
 | Sorpresa | Algo que no esperabas oír |
 | Puntuación de dolor | 0 = no le pasa, 1 = le pasa pero le da igual, 2 = le molesta, 3 = ya ha intentado solucionarlo |
@@ -241,3 +238,13 @@ Email tipo:
 | 1 | Lista de residencias con cocina. Crear la cuenta de marca y publicar 2-3 vídeos. Formulario publicado. Emails a 15-20 residencias. 2 entrevistas de prueba. |
 | 2 | 6-8 entrevistas por videollamada. Llamadas de seguimiento a las residencias que no respondan. |
 | 3 | Últimas entrevistas y responsables. Contar resultados contra la tabla de criterios y decidir: seguir, ajustar o parar. |
+
+## 11. Cambios tras el pivote a solo app (15 dic)
+
+El gadget no se lanza y todo el foco está en la app. Qué cambia en esta fase:
+
+- **H6 desaparece.** Ya no hay objeto físico que justificar. Las decisiones "seguir, ajustar o parar" dependen de H1, H2 y H5.
+- **H3 pasa a ser la hipótesis crítica.** Sin gadget ni fotos, el inventario lo mantiene el estudiante con dictado de la compra, básicos en un toque y descuento al cocinar. En las entrevistas, la pregunta 11 (¿has llevado control alguna vez y por qué lo dejaste?) vale más que antes.
+- **Pregunta nueva para el cierre**, cuando ya hayas contado qué es la app: "Si te dictara por voz lo que has comprado al volver del súper, ¿lo harías cada semana? ¿Qué te lo impediría?" Apunta la respuesta literal.
+- **Se puede enseñar la app.** Hay un prototipo web (nevera, puerta y despensa en foto). En los últimos 5 minutos, y solo si el entrevistado ya contó su propio problema, enséñaselo y observa qué toca primero. No lo uses para pedir opiniones de diseño.
+- **H5 (quién paga) se centra en suscripción baja, afiliación o residencia**; el precio de una unidad física ya no entra.

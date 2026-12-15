@@ -1,10 +1,18 @@
 # Güelita · Estrategia de redes sociales (3 primeras semanas)
 
-Dec 2, 2026 · @Carlos
+Dec 2, 2026 · actualizado el 15 dic 2026 · @Carlos
+
+## Qué cambió el 15 dic (leer primero)
+
+- **Pivote a solo app.** El gadget no se lanza. Ya no existe "botón" que mostrar: ningún reel ni post lo menciona ni lo enseña. Lo que se enseña es la app.
+- **La app ya se puede enseñar.** Hay prototipo web con la nevera, la puerta y la despensa en foto, y un reel de demo hecho. La regla anterior de "no enseñar maquetas" se sustituye por: se enseña la app como prototipo en construcción, nunca como producto ya publicado.
+- **Cuenta:** @guelita_cook en Instagram, sin cara de Carlos. Reels 1 y 2 y el reel de demo ya hechos, con outro de marca (logo oliva sobre crema, "La comida de la abuela, donde estés").
+- **Regla de producción:** los generadores de vídeo deforman las letras, así que el vídeo va sin texto y los rótulos se ponen aparte. Higgsfield: ilimitadas hasta el 17 dic; después quedan unos 10 créditos, así que lo que se necesite para enero se genera antes.
+- **Calendario nuevo** más abajo (16 dic - 11 ene). El calendario del 3 al 27 dic se conserva como histórico; donde choque, manda el nuevo.
 
 ## La idea en 30 segundos
 
-Durante las 3 semanas de entrevistas, las redes de Güelita tienen un solo trabajo: **conseguir al menos 4 entrevistas con estudiantes de residencia con cocina propia** y, de paso, escuchar cómo hablan del problema de "no sé qué cocinar". No vendemos nada, no enseñamos el gadget como si existiera y no perseguimos seguidores.
+Durante las 3 semanas de entrevistas, las redes de Güelita tienen un solo trabajo: **conseguir al menos 4 entrevistas con estudiantes de residencia con cocina propia** y, de paso, escuchar cómo hablan del problema de "no sé qué cocinar". No vendemos nada, no presentamos la app como si estuviera publicada y no perseguimos seguidores.
 
 La verdad incómoda: con 0 seguidores, el contenido por sí solo casi nunca trae entrevistas en 3 semanas. Lo que las trae es **el contenido como excusa para conversar**: cada vídeo pide algo concreto (tus ingredientes, tu peor cena, una videollamada de 15 minutos) y tú contestas a mano cada comentario y cada mensaje. Si el día 10 no ha entrado ningún candidato, cambiamos de táctica (apartado de métricas), no seguimos publicando a ciegas.
 
@@ -47,7 +55,7 @@ No recomiendo una voz de abuela generada con IA ni un avatar: con un producto qu
 - Nunca promete el producto. Si alguien pregunta: "Lo estamos construyendo con estudiantes como tú. ¿Me ayudas 15 minutos?"
 - Nada que se parezca a la imagen de "Abuelita" de Nestlé: ni su tipografía, ni su ilustración de abuela, ni chocolate como tema.
 
-**Identidad visual provisional** (para que la web encaje después): colores cálidos de cocina de casa (verde manzana asturiana, crema, un rojo teja como acento), una tipografía redondeada de Canva y siempre la misma portada de Reel. Logo provisional de texto "Güelita" hasta la fase de marca.
+**Identidad visual (definitiva desde el 15 dic)**: oliva #5B682E, oliva oscuro #3C441E, crema #F5ECDD y terracota #C0653E, con Nunito como tipografía y el logo real (blanco sobre oliva). Aspecto serio y realista; nada infantil. Siempre la misma portada de Reel y la misma outro.
 
 ## Pilares de contenido
 
@@ -60,7 +68,7 @@ Cuatro pilares. Cada uno sirve para validar algo, no solo para entretener.
 | **Recetas de güelita** | Recetas de rescate: 15 minutos, una sartén, menos de 3 € | Qué formato y qué ingredientes guardan y comparten | 15 % |
 | **Construyendo Güelita** | Tú contando que estás creando algo y pidiendo ayuda | Cuánta gente levanta la mano para una entrevista | 15 % |
 
-El pilar "Construyendo Güelita" es el que convierte. Hay que contarlo con honestidad: "Soy Carlos, estudiante en Asturias, y estoy investigando por qué cenamos tan mal en las resis. Busco 10 personas para charlar 15 minutos". No se enseñan maquetas del gadget hasta después de las entrevistas, para no sesgar las respuestas.
+El pilar "Construyendo Güelita" es el que convierte. Hay que contarlo con honestidad: "Soy Carlos, estudiante en Asturias, y estoy investigando por qué cenamos tan mal en las resis. Busco 10 personas para charlar 15 minutos". Ahora que el gadget no existe, se puede enseñar la app en construcción, pero solo después de que la persona cuente su problema, para no sesgar las respuestas.
 
 ## Primeros posts: "La güelita tiene una noticia"
 
@@ -101,6 +109,39 @@ Cada semana: 3 vídeos (lunes, miércoles y viernes, hacia las 20:00, cuando se 
 | sáb 26 | Resumen: "En 3 semanas me habéis mandado X neveras. Esto he aprendido". Plan para enero | Construyendo | Formulario para enero |
 
 Si tienes que recortar, recorta recetas, nunca los vídeos de "Construyendo Güelita" ni el tiempo de contestar mensajes.
+
+## Calendario nuevo: 16 dic - 11 ene (con la app)
+
+Hay tres cambios respecto al calendario anterior. Primero, los reels enseñan la app (grabación de pantalla del prototipo con rótulos aparte), no ilustraciones sueltas. Segundo, el reclutamiento de entrevistas se concentra hasta el 19 dic; en Navidad se prepara el terreno para enero. Tercero, el gancho de toda pieza es "¿qué cenas hoy?" y la llamada a la acción es siempre un comentario con 3 ingredientes (NEVERA) o la palabra CHARLA. No hay enlace de descarga: la app aún no está publicada, así que nunca se promete una fecha.
+
+| Día | Pieza | Cómo se hace | Pilar | Llamada a la acción |
+| --- | --- | --- | --- | --- |
+| **Hoy - mié 17** | Lote de producción antes de que acaben las ilimitadas de Higgsfield: 4-6 clips de 18 s en 9:16 (manos cocinando, nevera abierta con luz, mesa de residencia) sin texto | Seedance, un trabajo a la vez; guardar en la carpeta Empresa Nevera | Producción | - |
+| mar 16 · 20:00 | **Reel demo de la app** ("¿No sabes qué cenar hoy?", 23 s), ya hecho | Publicar tal cual; subirlo también a TikTok | Construyendo | Comenta NEVERA con 3 ingredientes |
+| mié 17 · 20:00 | Reto nevera n.º 3: con los ingredientes del mejor comentario del reel demo, la güelita propone cena. En pantalla, la nevera de la app llenándose con esos productos | Grabación de pantalla + rótulos en CapCut | Reto nevera | Manda los tuyos para el próximo |
+| vie 19 · 20:00 | "Estoy construyendo una app para cenar mejor en la resi. Busco 5 estudiantes para probarla 15 minutos". Voz en off de Carlos sobre la grabación de la app | Voz en off + grabación | Construyendo | Escribe CHARLA. Último llamamiento antes de vacaciones |
+| historias 16-19 | Encuesta "¿Sabes ya qué cenas hoy?"; captura de la despensa de la app con la caja "¿Qué habría en la tuya?"; encuesta "¿Prefieres dictar la compra o escanear el ticket?" | Capturas de la app | Todos | Responder; a quien diga "Ni idea" le escribes |
+| lun 21 · 20:00 | "Lo que mi güela cocinaba con lo que había" (manos cocinando, la ilustración de la güelita y rótulos) | Clip del lote + rótulos | Recetas de güelita | ¿Qué plato te hacía la tuya? |
+| mié 23 · 20:00 | Rescate de sobras de Navidad: tápers de casa a cenas para la vuelta. En la app, "añadir compra" por dictado de lo que te llevas | Grabación de pantalla del dictado | Recetas de güelita | Guarda el vídeo |
+| sáb 26 · 12:00 | Resumen: "En 3 semanas me habéis mandado X neveras. Esto he aprendido" y avance de la app en enero | Carrusel + voz en off | Construyendo | Formulario para enero |
+| lun 29 y vie 2 ene | Descanso de vídeos; solo historias y respuestas. Revisar métricas y preparar el lote de enero con los 10 créditos restantes | - | - | - |
+| lun 5 ene · 20:00 | "Vuelves a la resi y la nevera está vacía": POV con la nevera de la app pasando de vacía a llena tras dictar la compra en 10 segundos | Grabación de pantalla (hecha la semana anterior) | Vida de residencia | ¿Cuánto tardas tú en apuntar la compra? |
+| mié 7 ene · 20:00 | "Qué ceno hoy con lo que caduca": la güelita prioriza lo que se pasa y propone 1 plato + 2 alternativas | Grabación de pantalla | Reto nevera | Manda tu nevera |
+| vie 9 ene · 20:00 | Primera prueba abierta: "Abro 10 plazas para probar Güelita 2 semanas" | Voz en off + capturas | Construyendo | Escribe PRUEBA |
+| domingo 11 ene | Revisión de métricas y decidir si se promociona el reel que mejor funcione (hasta 15-20 €) | - | - | - |
+
+Qué NO hacer: no publicar capturas del gadget ni hablar de botón; no prometer fecha de lanzamiento ni descarga; no cambiar la portada ni la outro; no subir un reel sin los rótulos revisados (los generadores deforman las letras, así que los rótulos son siempre capa aparte).
+
+**Métricas añadidas para este periodo**
+
+| Métrica | Meta a 19 dic | Meta a 11 ene |
+| --- | --- | --- |
+| Comentarios con ingredientes (NEVERA) en los reels de la app | 10 | 30 |
+| Entrevistas hechas desde RRSS | 2 | 4 o más |
+| Personas que piden probar la app (PRUEBA) | - | 10 |
+| Guardados por reel de la app frente a los de ilustración | Comparar | Repetir el formato ganador |
+
+**Críticas honestas.** (1) El reel de demo solo demuestra que la app es bonita; lo que importa es si alguien dicta su compra, y eso solo se ve probándola con gente. (2) Si el 19 dic no hay entrevistas desde RRSS, hay que actuar ya (mensajes salientes a 10 personas al día), no esperar a enero: casi todos los estudiantes se van entre el 19 y el 20. (3) Publicar solo con un perfil de 0 seguidores es lento; el valor está en responder cada comentario en menos de 2 horas.
 
 ## De un comentario a una entrevista
 
@@ -163,8 +204,9 @@ Coherencia con lo que vendrá: usa el mismo nombre de usuario en todas las redes
 
 ## Preguntas para Carlos
 
-1. ¿Qué nombre de usuario has conseguido en Instagram y TikTok? Si @guelita está cogido, propongo @soyguelita o @guelita.app, el mismo en las dos.
+1. Resuelta: Instagram es @guelita_cook. Pendiente: confirmar el mismo nombre en TikTok.
 2. ¿Tienes una abuela o una persona mayor cercana que quiera salir en los vídeos o poner la voz? Si no, vamos con el formato "el nieto".
-3. Resuelta: sin cara. ¿Te vale poner tu voz en off en los vídeos de "Construyendo Güelita"?
+3. Resuelta: sin cara. Pendiente: ¿te vale poner tu voz en off en los vídeos de "Construyendo Güelita" (viernes 19 y 9 ene)?
 4. ¿Aceptas gastar hasta 40 € del presupuesto (20 € de sorteo y 15-20 € de promoción solo si el 18 de diciembre vamos por debajo)?
 5. ¿Cuándo empiezan tus vacaciones y vuelves a Asturias en enero? Lo necesito para ajustar la semana 3 y el plan de enero.
+6. Nueva (15 dic): ¿cuándo quieres publicar la app como web instalable para que la prueben los 10 de la lista? Sin una URL pública, el 9 ene no tiene destino.

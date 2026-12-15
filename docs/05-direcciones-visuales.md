@@ -1,4 +1,6 @@
-# Güelita · Dos direcciones visuales para la app
+# Güelita · Dos direcciones visuales para la app (histórico)
+
+> **Sustituido el 15 dic:** ninguna de las dos direcciones es la identidad final. Manda la identidad del [documento de diseño](04-diseno-app.md): oliva #5B682E, crema #F5ECDD, terracota #C0653E y Nunito, con aspecto serio y realista. Este documento queda como registro de lo explorado.
 
 14 dic 2026 · Lienzo interactivo (abre las neveras): https://claude.ai/artifact/WPyNvyxYYqfZyRzL7WQ2Pw
 
