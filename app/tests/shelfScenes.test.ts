@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { levelOf, pickScene, type Scene } from '@/data/shelfScenes';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { levelOf, pickScene, SCENES, type Scene } from '@/data/shelfScenes';
 
 const s = (level: Scene['level'], groups: Scene['groups']): Scene => ({ spot: 'balda-1', level, groups, src: `${level}-${groups.join('+')}` });
 const SC = [s('poco', ['lacteos']), s('poco', ['embutido']), s('lleno', ['lacteos', 'embutido'])];
@@ -38,5 +41,13 @@ describe('qué foto de balda se enseña', () => {
   });
   it('sin fotos para esa balda: null', () => {
     expect(pickScene(SC, 'cajon', [it_('tomate')])).toBeNull();
+  });
+
+  it('todas las fotos de escenas existen y cada balda tiene poco, medio y lleno', () => {
+    for (const sc of SCENES) expect(existsSync(resolve(__dirname, `../public${sc.src}`)), sc.src).toBe(true);
+    for (const spot of new Set(SCENES.map((x) => x.spot))) {
+      const niveles = new Set(SCENES.filter((x) => x.spot === spot).map((x) => x.level));
+      expect([...niveles].sort(), spot).toEqual(['lleno', 'medio', 'poco']);
+    }
   });
 });

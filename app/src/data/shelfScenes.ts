@@ -67,6 +67,38 @@ const escena = (src: string, level: Level, porBalda: Partial<Record<Spot, SceneG
   Object.entries(porBalda).map(([spot, groups]) => ({ spot: spot as Spot, level, groups: groups ?? [], src }));
 
 export const SCENES: Scene[] = [
+  // Nevera (de menos a más)
+  ...escena('/nevera/escena-poco-b.webp', 'poco', {
+    congelador: ['cong-pizza'], 'balda-1': ['embutido'], 'balda-2': ['pescado'], 'balda-3': ['otros'], cajon: ['verdura'],
+  }),
+  ...escena('/nevera/escena-poco-c.webp', 'poco', {
+    congelador: ['cong-pescado'], 'balda-1': ['lacteos'], 'balda-2': ['carne'], 'balda-3': ['otros'], cajon: ['verdura'],
+  }),
+  ...escena('/nevera/escena-medio-a.webp', 'medio', {
+    congelador: ['cong-verdura', 'cong-pizza'], 'balda-1': ['lacteos', 'embutido'], 'balda-2': ['carne', 'pescado'], 'balda-3': ['otros'], cajon: ['verdura'],
+  }),
+  ...escena('/nevera/escena-medio-b.webp', 'medio', {
+    congelador: ['cong-pescado', 'cong-verdura'], 'balda-1': ['lacteos'], 'balda-2': ['carne', 'embutido'], 'balda-3': ['otros'], cajon: ['verdura'],
+  }),
+  ...escena('/nevera/escena-lleno-b.webp', 'lleno', {
+    congelador: ['cong-pizza', 'cong-pescado'], 'balda-1': ['embutido', 'lacteos'], 'balda-2': ['pescado', 'carne'], 'balda-3': ['otros'], cajon: ['verdura'],
+  }),
+  // Puerta
+  ...escena('/nevera/escena-puerta-poco-a.webp', 'poco', { puerta: ['huevos'] }),
+  ...escena('/nevera/escena-puerta-poco-b.webp', 'poco', { puerta: ['leche'] }),
+  ...escena('/nevera/escena-puerta-poco-c.webp', 'poco', { puerta: ['salsas'] }),
+  ...escena('/nevera/escena-puerta-medio-a.webp', 'medio', { puerta: ['huevos', 'salsas'] }),
+  ...escena('/nevera/escena-puerta-medio-b.webp', 'medio', { puerta: ['huevos', 'leche'] }),
+  ...escena('/nevera/escena-puerta-medio-c.webp', 'medio', { puerta: ['salsas', 'leche'] }),
+  // Despensa
+  ...escena('/despensa/escena-poco-a.webp', 'poco', { 'despensa-1': ['latas'], 'despensa-2': ['pasta'], 'despensa-3': ['tuberculos'] }),
+  ...escena('/despensa/escena-poco-b.webp', 'poco', { 'despensa-1': ['especias'], 'despensa-2': ['pan'], 'despensa-3': ['fruta'] }),
+  ...escena('/despensa/escena-medio-a.webp', 'medio', { 'despensa-1': ['latas'], 'despensa-2': ['pasta'], 'despensa-3': ['tuberculos'] }),
+  ...escena('/despensa/escena-medio-b.webp', 'medio', { 'despensa-1': ['especias'], 'despensa-2': ['pan'], 'despensa-3': ['tuberculos', 'fruta'] }),
+  ...escena('/despensa/escena-lleno-b.webp', 'lleno', {
+    'despensa-1': ['latas', 'especias'], 'despensa-2': ['pasta', 'pan'], 'despensa-3': ['tuberculos', 'fruta'],
+  }),
+  // Las primeras fotos (lleno y poco A)
   ...escena('/nevera/escena-lleno.webp', 'lleno', {
     congelador: ['cong-verdura', 'cong-pizza', 'cong-pescado'],
     'balda-1': ['lacteos', 'embutido'],
