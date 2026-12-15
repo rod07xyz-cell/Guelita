@@ -80,4 +80,10 @@ export const SCENES: Scene[] = [
     'balda-3': ['otros'],
     cajon: ['verdura'],
   }),
+  ...escena('/nevera/escena-puerta-lleno.webp', 'lleno', { puerta: ['huevos', 'salsas', 'leche'] }),
+  ...escena('/despensa/escena-lleno.webp', 'lleno', {
+    'despensa-1': ['latas', 'especias'],
+    'despensa-2': ['pasta', 'pan'],
+    'despensa-3': ['tuberculos', 'fruta'],
+  }),
 ];

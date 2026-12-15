@@ -8,15 +8,15 @@ Web instalable (PWA) hecha con React 19, Vite y Motion. Dirección visual **B ·
 
 ![Viaje a las baldas](../docs/capturas-react/viaje-baldas.gif)
 
-| Nevera llena | Dentro de una balda | Despensa |
-| --- | --- | --- |
-| ![Nevera](../docs/capturas-react/20-nevera-llena.jpg) | ![Balda](../docs/capturas-react/21-balda-de-cerca.jpg) | ![Despensa](../docs/capturas-react/22-despensa-llena.jpg) |
+| Nevera llena | Balda de cerca | Puerta | Despensa |
+| --- | --- | --- | --- |
+| ![Nevera](../docs/capturas-react/20-nevera-llena.jpg) | ![Balda](../docs/capturas-react/21-balda-de-cerca.jpg) | ![Puerta](../docs/capturas-react/24-puerta-de-cerca.jpg) | ![Despensa](../docs/capturas-react/22-despensa-llena.jpg) |
 
-- **La comida está colocada dentro**, no pegada encima: cada alimento es una foto recortada de pie sobre su balda, con sombra de contacto. Si hay varias cosas, unas van al fondo (más pequeñas y en sombra) y otras delante, algo montadas. Las verduras quedan detrás del plástico del cajón y los congelados detrás del cristal escarchado.
-- **Según lo que haya y cuánto**: si hay de sobra se ve otra unidad detrás (dos cartones, dos bandejas); si queda poco, una sola y más pequeña; si se acaba, desaparece.
-- **Viaje a la balda**: toca una balda (o la lupa amarilla de su borde) y la cámara se mete dentro hasta tenerla delante, con la comida grande y su nombre en cinta. Desliza arriba o abajo (o usa las flechas del teclado) para bajar o subir de balda; el mapa pequeño de la nevera dice dónde estás y deja saltar a otra. "volver" (o Esc) te saca hacia la balda en la que estés.
-- Fotos: una por alimento en `public/comida/i/<id>.webp` (vistas de frente y un poco desde arriba, como al abrir la nevera); lo que aún no tiene foto usa la de su tipo (`public/comida/<tipo>.webp`). Fotos de cerca de cada balda en `public/nevera/cerca-*.webp` y `public/despensa/cerca-*.webp`. Generadas con IA (GPT Image en Higgsfield), sin marcas ni texto. Para añadir más: `python3 scripts/cortar-sprites.py hoja.jpg alfa.png id1,…,id9`.
-- Dónde está cada balda en la foto (para que la comida se apoye y no flote): `src/data/geometry.ts`.
+- **La comida es parte de la foto, no recortes sueltos.** Hay una foto vacía de la nevera, de la puerta por dentro y de la despensa (`public/nevera/dentro.webp`, `puerta-dentro.webp`, `public/despensa/dentro.webp`). Las fotos "llenas" son esa misma foto editada con comida colocada (`escena-*.webp`), así que encajan al píxel.
+- **Según lo que haya**: cada balda enseña el trozo de la foto que mejor cuenta lo que tienes en ella: la que comparte más tipos de comida y, si tienes poca cosa, la versión con poca comida (`src/data/shelfScenes.ts`, lista `SCENES`). Si una balda está vacía se ve vacía. Para añadir combinaciones: generar otra edición de la foto vacía y añadir una línea a `SCENES`.
+- **Viaje a la balda**: toca una balda y la cámara se mete dentro: arriba la misma foto ampliada y debajo la lista ordenada de lo que hay, con lo que caduca. Desliza arriba o abajo (o flechas del teclado) para cambiar de balda; el mapa pequeño dice dónde estás. "Volver" (o Esc) te saca.
+- Estilo con la marca: oliva, crema y terracota, letra Nunito y el logo real; sin cuadros ni imanes.
+- Dónde está cada balda dentro de las fotos: `src/data/geometry.ts`. Fotos generadas con IA (GPT Image en Higgsfield), sin marcas ni texto.
 - Con "reducir movimiento" el viaje es un simple fundido.
 
 ## Qué hace ya
@@ -25,7 +25,7 @@ Web instalable (PWA) hecha con React 19, Vite y Motion. Dirección visual **B ·
 - **Vaciar la bolsa**: dices o escribes lo que compraste, va cayendo en una bolsa de papel y al vaciarla cada cosa vuela a su balda.
 - **¿Qué ceno hoy?**: la güela pone un plato grande en la mesa y dos más pequeños al lado, priorizando lo que caduca.
 - **Receta** con lo que tienes y lo que falta, y "¡Lo he cocinado!", que descuenta de la nevera.
-- **Imanes de la puerta**: platos esta semana, cosas salvadas y semanas seguidas.
+- **Tu semana**: platos esta semana, cosas salvadas y semanas seguidas, debajo de la nevera.
 - **Repaso semanal**: la güela pregunta cosa por cosa si aún la tienes.
 - Toca un alimento para marcar "queda poco" o "se acabó".
 
