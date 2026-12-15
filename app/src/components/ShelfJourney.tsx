@@ -5,7 +5,7 @@ import type { PantryItem } from '@/data/types';
 import type { Spot } from '@/lib/placement';
 import { shelfScale, shelfSlots } from '@/lib/shelfLayout';
 
-import { FoodSticker } from './FoodSticker';
+import { PlacedFood } from './PlacedFood';
 
 export type Shelf = {
   spot: Spot;
@@ -15,10 +15,13 @@ export type Shelf = {
   bg: string;
   /** Lo que dice la güela si está vacía. */
   empty: string;
+  /** Dónde se apoyan las cosas en la foto de cerca (en % de alto): el fondo de la balda y el borde de delante. */
+  floor?: { fondo: number; delante: number };
+  /** Bandeja de la puerta: un frontal de plástico tapa la parte de abajo de lo que hay dentro. */
+  tray?: boolean;
 };
 
-/** Dónde caen las cosas en la foto de cerca (en % de alto): el fondo de la balda y el borde de delante. */
-const FLOOR = { fondo: 63, delante: 90 };
+const FLOOR = { fondo: 67, delante: 91 };
 const BAR = 64;
 
 type Props = {
@@ -87,7 +90,8 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
 
   const items = itemsAt(shelf.spot);
   const slots = shelfSlots(items.length, items.length * 5);
-  const size = shelfScale(items.length);
+  const h = (sceneH * shelfScale(items.length)) / 7.5;
+  const floor = shelf.floor ?? FLOOR;
 
   return (
     <motion.div role="dialog" aria-label={`${place === 'nevera' ? 'Nevera' : 'Despensa'}: ${shelf.label}`} style={{ position: 'fixed', inset: 0, zIndex: 15 }}>
@@ -155,11 +159,14 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
                   initial={reduce ? false : { y: -40, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ type: 'spring', stiffness: 380, damping: 18, delay: (from ? 0.28 : 0.08) + (back ? 0 : 0.12) + i * 0.025 }}
-                  style={{ position: 'absolute', left: `${slot.x * 100}%`, bottom: `${100 - FLOOR[slot.row]}%`, zIndex: slot.z, translateX: '-50%' }}>
-                  <FoodSticker item={item} size={back ? size * 0.72 : size} back={back} shared={false} onPress={() => onItem(item)} />
+                  style={{ position: 'absolute', left: `${(back ? 0.12 + slot.x * 0.76 : 0.04 + slot.x * 0.92) * 100}%`, top: `${floor[slot.row]}%`, zIndex: slot.z, translateX: '-50%', translateY: '-100%' }}>
+                  <PlacedFood item={item} h={back ? h * 0.78 : h} back={back} label={!back} double={items.length <= 3} onPress={() => onItem(item)} />
                 </motion.div>
               );
             })}
+            {shelf.tray && (
+              <span aria-hidden style={{ position: 'absolute', left: '3%', right: '3%', top: `${floor.delante - 14}%`, height: '17%', zIndex: 250, background: 'rgba(255,253,247,0.84)', border: 'var(--trazo)', pointerEvents: 'none' }} />
+            )}
             {items.length === 0 && (
               <p className="nota cartel" style={{ position: 'absolute', left: 24, right: 24, top: '38%', margin: 0, fontSize: 24, textAlign: 'center', rotate: '-2deg' }}>{shelf.empty}</p>
             )}

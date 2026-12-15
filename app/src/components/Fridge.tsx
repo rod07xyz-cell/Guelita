@@ -1,11 +1,12 @@
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 
+import { FRIDGE_GEOMETRY } from '@/data/geometry';
 import type { PantryItem } from '@/data/types';
 import { spotOf, type FridgeMode, type Spot } from '@/lib/placement';
-import { overlap } from '@/lib/shelfLayout';
 
-import { FoodSticker } from './FoodSticker';
+import { PlacedFood } from './PlacedFood';
+import { StockedShelves } from './StockedShelves';
 
 type Props = {
   open: boolean;
@@ -23,6 +24,10 @@ type Props = {
 
 const W = 320;
 const H = 560;
+/** Alto de la foto por dentro: el cuerpo menos el marco (10 px) y el trazo (3 px) de cada lado. */
+const INNER_H = H - 26;
+const PHOTO = '/nevera/interior.webp';
+const LABELS: Partial<Record<Spot, string>> = { congelador: 'congelador', 'balda-1': 'balda de arriba', 'balda-2': 'balda del medio', 'balda-3': 'balda de abajo', cajon: 'cajón de verduras' };
 
 export function Fridge({ open, onToggle, pantry, onItem, doorFront, mode, onMove, onEnter }: Props) {
   const at = (spot: Spot) => pantry.filter((p) => spotOf(p, mode) === spot);
@@ -35,23 +40,18 @@ export function Fridge({ open, onToggle, pantry, onItem, doorFront, mode, onMove
           aria-hidden={!open}
           style={{
             position: 'absolute', inset: 10, border: 'var(--trazo)', borderRadius: 4, overflow: 'hidden',
-            // Foto casi fotográfica de la nevera por dentro: las baldas del grid caen sobre las de la foto.
-            backgroundImage: 'url(/nevera/interior.webp)', backgroundSize: '100% 100%', backgroundColor: 'var(--luz)',
-            display: 'grid', gridTemplateRows: '26% 16.8% 13.4% 15.2% 1fr', gridTemplateColumns: 'minmax(0, 1fr)',
+            // Foto casi fotográfica de la nevera por dentro: la comida se coloca encima de sus baldas.
+            backgroundImage: `url(${PHOTO})`, backgroundSize: '100% 100%', backgroundColor: 'var(--luz)',
           }}>
+          <StockedShelves geometry={FRIDGE_GEOMETRY} photo={PHOTO} height={INNER_H} labels={LABELS} itemsAt={at} open={open} delay={0.3} onItem={onItem} onMove={onMove} onEnter={onEnter} />
           {/* Con la puerta cerrada está a oscuras; al abrir se enciende la luz. */}
           <motion.div
             aria-hidden
             initial={false}
             animate={{ opacity: open ? 0 : 1 }}
             transition={{ duration: 0.18, delay: open ? 0.22 : 0 }}
-            style={{ position: 'absolute', inset: 0, background: 'var(--oscuro)', zIndex: 2, pointerEvents: 'none' }}
+            style={{ position: 'absolute', inset: 0, background: 'var(--oscuro)', zIndex: 50, pointerEvents: 'none' }}
           />
-          <Compartment spot="congelador" onEnter={onEnter} onMove={onMove} label="congelador" items={at('congelador')} onItem={onItem} open={open} delay={0.3} cold />
-          <Compartment spot="balda-1" onEnter={onEnter} onMove={onMove} label="balda de arriba" items={at('balda-1')} onItem={onItem} open={open} delay={0.36} />
-          <Compartment spot="balda-2" onEnter={onEnter} onMove={onMove} label="balda del medio" items={at('balda-2')} onItem={onItem} open={open} delay={0.42} />
-          <Compartment spot="balda-3" onEnter={onEnter} onMove={onMove} label="balda de abajo" items={at('balda-3')} onItem={onItem} open={open} delay={0.48} />
-          <Compartment spot="cajon" onEnter={onEnter} onMove={onMove} label="cajón de verduras" items={at('cajon')} onItem={onItem} open={open} delay={0.54} drawer />
         </div>
       </div>
 
@@ -82,73 +82,17 @@ export function Fridge({ open, onToggle, pantry, onItem, doorFront, mode, onMove
   );
 }
 
-function Compartment({ spot, onEnter, onMove, label, items, onItem, open, delay, cold, drawer }: { spot: Spot; onEnter?: (s: Spot, r: DOMRect) => void; onMove?: (i: PantryItem, s: Spot) => void; label: string; items: PantryItem[]; onItem: (i: PantryItem) => void; open: boolean; delay: number; cold?: boolean; drawer?: boolean }) {
-  return (
-    <section
-      data-spot={spot}
-      aria-label={label}
-      // Tocar el hueco de la balda (no un alimento) te mete dentro.
-      onClick={(e) => {
-        if (open && onEnter && e.target === e.currentTarget) onEnter(spot, e.currentTarget.getBoundingClientRect());
-      }}
-      style={{ position: 'relative', minHeight: 0, padding: cold ? '22px 30px 18px 22px' : drawer ? '10px 30px 22px 18px' : '8px 30px 6px 14px', display: 'flex', flexWrap: 'nowrap', alignItems: 'flex-end', alignContent: drawer ? 'center' : 'flex-end', cursor: onEnter && open ? 'zoom-in' : undefined }}>
-      <AnimatePresence>
-        {open &&
-          items.map((item, i) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 10, scale: 0.7 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.1 } }}
-              transition={{ type: 'spring', stiffness: 420, damping: 15, delay: delay + i * 0.03 }}
-              // Como en una nevera de verdad: cada cosa algo montada sobre la de al lado, y en filas alternas un poco más al fondo.
-              style={{ marginLeft: i === 0 ? 0 : overlap(items.length), zIndex: i % 2 ? 1 : 2, translateY: i % 2 && items.length > 3 ? -8 : 0, scale: i % 2 && items.length > 3 ? 0.9 : 1, flexShrink: 0 }}>
-              <FoodSticker item={item} onPress={() => onItem(item)} onMove={onMove && ((to) => onMove(item, to))} />
-            </motion.div>
-          ))}
-      </AnimatePresence>
-      {open && onEnter && <EnterTab label={label} onPress={(r) => onEnter(spot, r)} />}
-      {open && items.length === 0 && (
-        <span className="nota" style={{ position: 'absolute', left: 16, bottom: cold ? 18 : 8, fontSize: 15, opacity: 0.7, pointerEvents: 'none' }}>
-          {cold ? 'congelador vacío' : drawer ? 'ni una lechuga' : 'hueco libre'}
-        </span>
-      )}
-    </section>
-  );
-}
-
 function DoorShelf({ onEnter, onMove, top, items, onItem, open }: { onEnter?: (s: Spot, r: DOMRect) => void; onMove?: (i: PantryItem, s: Spot) => void; top: number; items: PantryItem[]; onItem: (i: PantryItem) => void; open: boolean }) {
+  // Bandeja de la puerta: la comida de pie dentro y el frontal de plástico por delante, tapando la parte de abajo.
   return (
-    <div data-spot="puerta" onClick={(e) => { if (open && onEnter && e.target === e.currentTarget) onEnter('puerta', e.currentTarget.getBoundingClientRect()); }} style={{ cursor: onEnter && open ? 'zoom-in' : undefined, position: 'absolute', left: 14, right: 14, top, height: 92, border: 'var(--trazo)', borderTop: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 6, padding: 6, transform: 'scaleX(-1)' }}>
-      {open && items.map((item) => (
-        <div key={item.id} style={{ transform: 'scaleX(-1)' }}>
-          <FoodSticker item={item} onPress={() => onItem(item)} onMove={onMove && ((to) => onMove(item, to))} />
+    <div data-spot="puerta" onClick={(e) => { if (open && onEnter) onEnter('puerta', e.currentTarget.getBoundingClientRect()); }}
+      style={{ cursor: onEnter && open ? 'zoom-in' : undefined, position: 'absolute', left: 14, right: 14, top, height: 92, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: '0 8px 10px', transform: 'scaleX(-1)' }}>
+      {open && items.map((item, i) => (
+        <div key={item.id} style={{ transform: 'scaleX(-1)', marginLeft: i ? -10 : 0 }} onClick={(e) => e.stopPropagation()}>
+          <PlacedFood item={item} h={62} onPress={() => onItem(item)} onMove={onMove && ((to) => onMove(item, to))} />
         </div>
       ))}
+      <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 38, background: 'rgba(255,253,247,0.86)', border: 'var(--trazo)', pointerEvents: 'none' }} />
     </div>
-  );
-}
-
-
-/** Pestaña de cinta al borde de cada balda: "mirar" y te metes dentro. */
-export function EnterTab({ label, onPress }: { label: string; onPress: (r: DOMRect) => void }) {
-  return (
-    <button
-      type="button"
-      aria-label={`Mirar de cerca: ${label}`}
-      onClick={(e) => {
-        const section = e.currentTarget.parentElement;
-        onPress((section ?? e.currentTarget).getBoundingClientRect());
-      }}
-      style={{
-        position: 'absolute', right: -2, top: '50%', translate: '0 -50%', zIndex: 5, width: 26, height: 44,
-        background: 'var(--maiz)', border: 'var(--trazo)', borderRight: 0, padding: 0, cursor: 'zoom-in',
-        fontFamily: 'var(--f-titulo)', fontSize: 18, lineHeight: 1,
-      }}>
-      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden style={{ display: 'block', margin: '0 auto' }}>
-        <circle cx="8" cy="8" r="5.5" fill="none" stroke="var(--tinta)" strokeWidth="2.6" />
-        <path d="M12 12l5 5" stroke="var(--tinta)" strokeWidth="3" strokeLinecap="round" />
-      </svg>
-    </button>
   );
 }
