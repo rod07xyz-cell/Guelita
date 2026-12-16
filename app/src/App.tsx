@@ -19,14 +19,15 @@ import { suggest, type Suggestion } from '@/lib/recommend';
 import { computeStats } from '@/lib/stats';
 import { Bag } from '@/screens/Bag';
 import { ItemView } from '@/screens/ItemView';
-import { Onboarding } from '@/screens/Onboarding';
+import { Quiz } from '@/screens/Quiz';
+import { Settings } from '@/screens/Settings';
 import { RecipeView } from '@/screens/RecipeView';
 import { Review } from '@/screens/Review';
 import { Table } from '@/screens/Table';
 import { nowIso, useStore } from '@/store/StoreProvider';
 import type { NewItem } from '@/store/state';
 
-type Sheet = 'bolsa' | 'mesa' | 'repaso' | null;
+type Sheet = 'bolsa' | 'mesa' | 'repaso' | 'ajustes' | null;
 /** Dentro de qué balda estás mirando de cerca, y desde dónde arrancó el viaje. */
 type Journey = { place: 'nevera' | 'despensa'; index: number; rects: Partial<Record<Spot, DOMRect>>; box: DOMRect };
 
@@ -45,13 +46,21 @@ export default function App() {
   const [meal, setMeal] = useState<'desayuno' | undefined>(undefined);
   const [inventing, setInventing] = useState(false);
   const [inventError, setInventError] = useState<string | null>(null);
+  const [redoQuiz, setRedoQuiz] = useState(false);
 
   const stats = useMemo(() => computeStats(state.cookLog), [state.cookLog]);
   const suggestions = useMemo(() => (sheet === 'mesa' ? suggest(ALL_RECIPES, state.pantry, state.profile, { meal }) : []), [sheet, state.pantry, state.profile, meal]);
   const toReview = useMemo(() => state.pantry.filter((p) => daysSince(p.reviewedAt) >= 7), [state.pantry]);
   const item = state.pantry.find((p) => p.id === itemId) ?? null;
 
-  if (!state.profile) return <Onboarding onDone={(profile) => dispatch({ type: 'setProfile', profile })} />;
+  // La primera vez el cuestionario es obligatorio; desde Ajustes se puede repetir y salir sin cambiar nada.
+  if (!state.profile || redoQuiz) {
+    return (
+      <Quiz previous={state.profile} initial={redoQuiz ? state.quiz : null}
+        onCancel={redoQuiz ? () => setRedoQuiz(false) : undefined}
+        onDone={(profile, quiz, body) => { dispatch({ type: 'finishQuiz', profile, quiz, body }); setRedoQuiz(false); }} />
+    );
+  }
 
   const empty = (items: NewItem[]) => {
     const now = nowIso();
@@ -110,7 +119,10 @@ export default function App() {
             <img src="/marca/icono.png" alt="" width={26} height={30} />
             <img src="/marca/nombre.png" alt="Güelita" height={30} width={124} />
           </h1>
-          <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--crema)' }}>{greeting(state.profile.name || undefined)}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--crema)' }}>{greeting(state.profile.name || undefined)}</span>
+            <button type="button" aria-label="Ajustes" onClick={() => setSheet('ajustes')} style={{ background: 'none', border: 0, color: 'var(--crema)', fontSize: 22, cursor: 'pointer', padding: 4 }}>⚙</button>
+          </span>
         </header>
 
         <div style={{ marginBottom: 20 }}><Panel /></div>
@@ -203,6 +215,9 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      <Settings open={sheet === 'ajustes'} onClose={() => setSheet(null)} profile={state.profile} quiz={state.quiz} body={state.body}
+        onProfile={(profile) => dispatch({ type: 'setProfile', profile })} onClearBody={() => dispatch({ type: 'clearBody' })}
+        onRedoQuiz={() => { setSheet(null); setRedoQuiz(true); }} />
       <Bag open={sheet === 'bolsa'} onClose={() => setSheet(null)} onEmpty={empty} />
       <Table meal={meal} onMeal={setMeal} open={sheet === 'mesa'} onClose={() => { setSheet(null); setInventError(null); }} suggestions={suggestions} seed={seed}
         invent={cloudEnabled && state.pantry.length > 0 ? { run: () => void invent(), busy: inventing, error: inventError } : undefined}

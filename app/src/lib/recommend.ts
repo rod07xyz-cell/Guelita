@@ -1,5 +1,5 @@
 import { getIngredient } from '@/data/ingredients';
-import type { PantryItem, Profile, Recipe, Utensil } from '@/data/types';
+import type { PantryItem, Prefs, Profile, Recipe, Utensil } from '@/data/types';
 
 import { daysUntil } from './dates';
 
@@ -46,6 +46,37 @@ export function fitsProfile(recipe: Recipe, profile: Profile | null): boolean {
     });
 }
 
+/** Puntos de más o de menos según lo que se aprendió de la persona en el cuestionario. Nunca descarta una receta. */
+export function prefsScore(recipe: Recipe, prefs: Prefs | undefined): number {
+  if (!prefs) return 0;
+  let score = 0;
+  if (prefs.maxMinutes && recipe.minutes > prefs.maxMinutes) score -= Math.min(3, (recipe.minutes - prefs.maxMinutes) / 15);
+  if (prefs.level === 'empiezo' && recipe.difficulty === 'media') score -= 2;
+  if (prefs.budget === 'bajo' && recipe.cost === 'normal') score -= 1.5;
+  for (const ri of recipe.ingredients) {
+    if (prefs.liked?.includes(ri.id)) score += 0.8;
+    if (prefs.disliked?.includes(ri.id)) score -= 0.8;
+  }
+  return score;
+}
+
+/** Las primeras recetas que se enseñan al acabar el cuestionario, aunque la nevera esté vacía. */
+export function starterRecipes(recipes: Recipe[], profile: Profile, count = 3): Recipe[] {
+  const meals = profile.prefs?.meals;
+  return recipes
+    .filter((r) => !r.ai && fitsProfile(r, profile))
+    .filter((r) => {
+      const meal = r.meal ?? 'cena';
+      if (meal === 'snack') return false;
+      if (!meals?.length) return meal !== 'desayuno';
+      return meal === 'desayuno' ? meals.includes('desayuno') : meals.includes('comida') || meals.includes('cena');
+    })
+    .map((r) => ({ r, score: prefsScore(r, profile.prefs) - r.minutes / 60 }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, count)
+    .map((x) => x.r);
+}
+
 export function suggest(
   recipes: Recipe[],
   pantry: PantryItem[],
@@ -77,7 +108,7 @@ export function suggest(
     const optionalHave = recipe.ingredients.filter((ri) => ri.optional && isAvailable(pantry, ri.id)).length;
     const meaningful = required.filter((ri) => !getIngredient(ri.id)?.always).length || 1;
     const coverage = (meaningful - missing.length) / meaningful;
-    const score = coverage * 10 + rescues.length * 4 + optionalHave - missing.length * 3 - recipe.minutes / 30;
+    const score = coverage * 10 + rescues.length * 4 + optionalHave - missing.length * 3 - recipe.minutes / 30 + prefsScore(recipe, profile?.prefs);
     out.push({ recipe, missing, rescues, score });
   }
   return out.sort((a, b) => b.score - a.score);

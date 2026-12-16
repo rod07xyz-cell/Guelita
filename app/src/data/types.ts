@@ -71,12 +71,37 @@ export type Recipe = {
   ai?: boolean;
 };
 
+/** Lo que Güelita aprende en el cuestionario de bienvenida para ordenar las recetas. Nunca filtra, solo ordena. */
+export type Prefs = {
+  /** Tiempo que quiere dedicar a cocinar un día normal. */
+  maxMinutes?: number;
+  level?: 'empiezo' | 'defiendo' | 'bien';
+  budget?: 'bajo' | 'medio' | 'alto' | 'sin';
+  /** Comidas que quiere resolver con la app. */
+  meals?: Meal[];
+  /** Ingredientes de los platos que le apetecen y de los que no (tarjetas del cuestionario). */
+  liked?: string[];
+  disliked?: string[];
+};
+
 export type Profile = {
   name: string;
   diet: Diet;
   allergens: Allergen[];
   utensils: Utensil[];
+  prefs?: Prefs;
 };
+
+/** Datos corporales para la calculadora de calorías. Solo se guardan si la persona los da y se pueden borrar. */
+export type Body = {
+  age: number;
+  sex: 'hombre' | 'mujer' | 'nd';
+  heightCm: number;
+  weightKg: number;
+};
+
+/** Respuestas en bruto del cuestionario, por id de pregunta. */
+export type QuizAnswers = Record<string, string | string[] | number | boolean>;
 
 export type CookLog = {
   recipeId: string;
