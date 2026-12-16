@@ -1,0 +1,9 @@
+# Solo lo que Güelita necesita distinto de lo que trae Supabase por defecto.
+project_id = "guelita"
+
+[auth]
+# Entrar sin email ni contraseña (usuario anónimo) para guardar la nevera en la nube.
+enable_anonymous_sign_ins = true
+
+[functions.receta-ia]
+verify_jwt = true

@@ -9,7 +9,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{js,css,html,png,webp,woff2}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,webp,svg,woff2}'] },
       includeAssets: ['icon-192.png', 'icon-512.png'],
       manifest: {
         name: 'Güelita',

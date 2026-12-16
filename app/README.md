@@ -35,7 +35,7 @@ Nada es liso: el fondo es una pared de cal crema, las cabeceras una pared de cal
 - **Repaso semanal**: la güela pregunta cosa por cosa si aún la tienes.
 - Toca un alimento para marcar "queda poco" o "se acabó".
 
-Todo se guarda en el propio navegador (aún no hay cuentas ni IA). Las 14 recetas son de ejemplo hasta que Carlos dicte las suyas. Si el sistema tiene activado "reducir movimiento", las animaciones se quitan.
+Todo se guarda en el propio navegador y, si está configurada la nube (Supabase, ver `../supabase/README.md`), también en la nube; con la nube sale además "Invéntate algo con lo que tengo", una receta de estudiante inventada por IA (Groq gratis) con lo que hay. Las 14 recetas son de ejemplo hasta que Carlos dicte las suyas. Si el sistema tiene activado "reducir movimiento", las animaciones se quitan.
 
 ## Probarla en tu ordenador
 

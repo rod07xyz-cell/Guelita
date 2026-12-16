@@ -10,6 +10,8 @@ import { pickScene, SCENES } from '@/data/shelfScenes';
 import { FRIDGE_SHELVES, PANTRY_SHELVES } from '@/data/shelves';
 import type { PantryItem, Recipe } from '@/data/types';
 import { greeting } from '@/lib/abuela';
+import { buildAiRequest } from '@/lib/aiRecipe';
+import { cloudEnabled, inventRecipe } from '@/lib/cloud';
 import { daysSince } from '@/lib/dates';
 import { spotOf, type Spot } from '@/lib/placement';
 import { suggest, type Suggestion } from '@/lib/recommend';
@@ -39,6 +41,8 @@ export default function App() {
   const fridgeBox = useRef<HTMLDivElement>(null);
   const pantryBox = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const [inventing, setInventing] = useState(false);
+  const [inventError, setInventError] = useState<string | null>(null);
 
   const stats = useMemo(() => computeStats(state.cookLog), [state.cookLog]);
   const suggestions = useMemo(() => (sheet === 'mesa' ? suggest(RECIPES, state.pantry, state.profile) : []), [sheet, state.pantry, state.profile]);
@@ -58,6 +62,21 @@ export default function App() {
   };
 
   const openItem = (p: PantryItem) => setItemId(p.id);
+  const invent = async () => {
+    if (!state.profile || inventing) return;
+    setInventing(true);
+    setInventError(null);
+    try {
+      const r = await inventRecipe(buildAiRequest(state.pantry, state.profile));
+      setSheet(null);
+      setRecipe(r);
+    } catch (error) {
+      console.warn('Receta IA', error);
+      setInventError('Ahora no me sale, fi. Prueba en un rato o elige uno de estos platos.');
+    } finally {
+      setInventing(false);
+    }
+  };
   const libre = state.fridgeMode === 'libre';
   const moveTo = libre ? (p: PantryItem, spot: Spot) => dispatch({ type: 'moveItem', id: p.id, spot }) : undefined;
   const enter = (place: Journey['place']) => (spot: Spot, from: DOMRect) => {
@@ -182,7 +201,8 @@ export default function App() {
       </AnimatePresence>
 
       <Bag open={sheet === 'bolsa'} onClose={() => setSheet(null)} onEmpty={empty} />
-      <Table open={sheet === 'mesa'} onClose={() => setSheet(null)} suggestions={suggestions} seed={seed}
+      <Table open={sheet === 'mesa'} onClose={() => { setSheet(null); setInventError(null); }} suggestions={suggestions} seed={seed}
+        invent={cloudEnabled && state.pantry.length > 0 ? { run: () => void invent(), busy: inventing, error: inventError } : undefined}
         onPick={(s: Suggestion) => { setSheet(null); setRecipe(getRecipe(s.recipe.id) ?? s.recipe); }} />
       <RecipeView recipe={recipe} pantry={state.pantry} seed={seed} onClose={() => setRecipe(null)}
         onCooked={(r, result) => dispatch({ type: 'cook', recipeId: r.id, result, now: nowIso() })} />

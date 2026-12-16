@@ -6,7 +6,10 @@ import { rescueLine, suggestLine } from '@/lib/abuela';
 import type { Suggestion } from '@/lib/recommend';
 
 /** ¿Qué ceno hoy? La güela pone un plato en la mesa y deja dos más a un lado. */
-export function Table({ open, onClose, suggestions, onPick, seed }: { open: boolean; onClose: () => void; suggestions: Suggestion[]; onPick: (s: Suggestion) => void; seed: number }) {
+/** Estado del botón "invéntate algo" (solo sale si hay nube configurada). */
+export type Invent = { run: () => void; busy: boolean; error: string | null };
+
+export function Table({ open, onClose, suggestions, onPick, seed, invent }: { open: boolean; onClose: () => void; suggestions: Suggestion[]; onPick: (s: Suggestion) => void; seed: number; invent?: Invent }) {
   const [main, ...rest] = suggestions;
   return (
     <Sheet open={open} onClose={onClose} title="¿Qué ceno hoy?">
@@ -17,8 +20,8 @@ export function Table({ open, onClose, suggestions, onPick, seed }: { open: bool
       ) : (
         <>
           <p className="nota" style={{ fontSize: 24, margin: '0 0 8px' }}>{suggestLine(seed)}</p>
-          {/* Mantel de cuadros */}
-          <div style={{ position: 'relative', border: 'var(--trazo)', padding: '28px 12px 20px', backgroundColor: 'var(--nevera)', backgroundImage: 'linear-gradient(90deg, rgba(232,67,42,.85) 50%, transparent 50%), linear-gradient(rgba(232,67,42,.55) 50%, transparent 50%)', backgroundSize: '36px 36px' }}>
+          {/* Mantel de lino crema (trama fina), nada de cuadros. */}
+          <div style={{ position: 'relative', border: 'var(--trazo)', borderRadius: 4, padding: '28px 12px 20px', backgroundColor: '#EFE4CF', backgroundImage: 'repeating-linear-gradient(0deg, rgba(60,68,30,0.05) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(255,255,255,0.35) 0 1px, transparent 1px 4px), var(--pared-crema)', backgroundSize: 'auto, auto, var(--pared-crema-tam)' }}>
             <Plate s={main} big onPick={onPick} delay={0.15} />
             <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: 18 }}>
               {rest.slice(0, 2).map((s, i) => (
@@ -32,6 +35,14 @@ export function Table({ open, onClose, suggestions, onPick, seed }: { open: bool
             </p>
           )}
         </>
+      )}
+      {invent && (
+        <div style={{ marginTop: 22 }}>
+          <button type="button" className="boton boton--claro" style={{ width: '100%' }} disabled={invent.busy} onClick={invent.run}>
+            {invent.busy ? 'La güela está pensando…' : 'Invéntate algo con lo que tengo'}
+          </button>
+          {invent.error && <p role="alert" style={{ margin: '10px 2px 0', fontSize: 15, fontWeight: 600, color: 'var(--terracota)' }}>{invent.error}</p>}
+        </div>
       )}
     </Sheet>
   );
@@ -47,8 +58,8 @@ function Plate({ s, big, onPick, delay }: { s: Suggestion; big?: boolean; onPick
       animate={{ y: 0, rotate: 0, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 220, damping: 15, delay }}
       whileTap={{ scale: 0.95 }}
-      style={{ display: 'block', margin: big ? '0 auto' : 0, width: size, height: size, borderRadius: '50%', border: 'var(--trazo)', background: 'var(--nevera)', boxShadow: '6px 6px 0 var(--tinta)', cursor: 'pointer', padding: big ? 26 : 14, position: 'relative' }}>
-      <span aria-hidden style={{ position: 'absolute', inset: big ? 18 : 11, borderRadius: '50%', border: '2px solid var(--tinta)' }} />
+      style={{ display: 'block', margin: big ? '0 auto' : 0, width: size, height: size, borderRadius: '50%', border: 'var(--trazo)', background: 'var(--nevera)', boxShadow: '0 8px 18px rgba(35,39,26,0.22), 0 1px 2px rgba(35,39,26,0.2)', cursor: 'pointer', padding: big ? 26 : 14, position: 'relative' }}>
+      <span aria-hidden style={{ position: 'absolute', inset: big ? 18 : 11, borderRadius: '50%', border: '1px solid rgba(60,68,30,0.25)' }} />
       <span style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', textAlign: 'center' }}>
         <span className="titulo" style={{ fontSize: big ? 24 : 15 }}>{s.recipe.title}</span>
         <span style={{ fontSize: big ? 15 : 12, fontWeight: 600, marginTop: 6 }}>
