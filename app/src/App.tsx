@@ -84,7 +84,7 @@ export default function App() {
   return (
     <LayoutGroup>
       <main className="app" style={{ padding: '22px 18px 130px' }}>
-        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '-22px -18px 18px', padding: '14px 18px', background: 'var(--oliva)' }}>
+        <header className="pared-oliva" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '-22px -18px 18px', padding: '14px 18px' }}>
           <h1 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
             <img src="/marca/icono.png" alt="" width={26} height={30} />
             <img src="/marca/nombre.png" alt="Güelita" height={30} width={124} />
@@ -152,7 +152,7 @@ export default function App() {
         )}
       </main>
 
-      <nav style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 10, display: 'flex', justifyContent: 'center', padding: '12px 16px 18px', background: 'var(--crema)', borderTop: '1px solid rgba(60,68,30,0.15)' }}>
+      <nav className="pared-crema" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 10, display: 'flex', justifyContent: 'center', padding: '12px 16px 18px', borderTop: '1px solid rgba(60,68,30,0.15)' }}>
         <div style={{ display: 'flex', gap: 10, width: '100%', maxWidth: 400 }}>
           <button type="button" className="boton boton--maiz" style={{ flex: 1 }} onClick={() => setSheet('bolsa')}>Vaciar la bolsa</button>
           <button type="button" className="boton" style={{ flex: 1 }} onClick={() => setSheet('mesa')}>¿Qué ceno hoy?</button>

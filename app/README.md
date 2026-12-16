@@ -19,6 +19,12 @@ Web instalable (PWA) hecha con React 19, Vite y Motion. Dirección visual **B ·
 - Dónde está cada balda dentro de las fotos: `src/data/geometry.ts`. Fotos generadas con IA (GPT Image en Higgsfield), sin marcas ni texto.
 - Con "reducir movimiento" el viaje es un simple fundido.
 
+## Fondo con textura de pared
+
+![Fondo de pared](../docs/capturas-react/30-fondo-pared.png)
+
+Nada es liso: el fondo es una pared de cal crema, las cabeceras una pared de cal oliva y la despensa madera pintada de oliva. Ahora son texturas provisionales hechas con código (`public/textura/*.svg`). **Para poner las fotos de Higgsfield** basta con copiarlas a `public/textura/` y cambiar la ruta en `src/theme.css` (variables `--pared-crema`, `--pared-oliva` y `--madera-oliva`, cada una con su tamaño `-tam`). Ningún otro archivo cambia.
+
 ## Qué hace ya
 
 - **La cocina**: una nevera cuya puerta se abre en 3D (con muelle) y una despensa con dos puertas. Cada alimento está en su sitio: congelador, baldas, cajón de verduras, puerta, y las tres baldas de la despensa.

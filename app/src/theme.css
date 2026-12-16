@@ -1,4 +1,4 @@
-/* Güelita · Nevera de piso. Tinta gruesa, colores de mercado, nada de sombras difusas ni degradados. */
+/* Güelita · marca oliva, crema y terracota. Superficies con textura de pared, nada liso. */
 :root {
   /* Marca Güelita: oliva, crema y terracota (logo y outro de los reels). */
   --oliva: #5B682E;
@@ -23,6 +23,18 @@
   --trazo: 1px solid rgba(60, 68, 30, 0.16);
   --golpe: 0 1px 2px rgba(60, 68, 30, 0.08);
 
+  /*
+   * TEXTURAS: el ÚNICO sitio donde se eligen. Ahora son provisionales (SVG con ruido, public/textura/*.svg).
+   * Cuando lleguen las fotos de Higgsfield: copiarlas a public/textura/ (p. ej. pared-oliva.webp) y cambiar
+   * aquí la ruta y el tamaño del azulejo (lo que mide la foto al repetirse, en px de pantalla).
+   */
+  --pared-crema: url('/textura/pared-crema.svg');
+  --pared-crema-tam: 360px;
+  --pared-oliva: url('/textura/pared-oliva.svg');
+  --pared-oliva-tam: 360px;
+  --madera-oliva: url('/textura/madera-oliva.svg');
+  --madera-oliva-tam: 320px;
+
   --f-titulo: 'Nunito', system-ui, sans-serif;
   --f-texto: 'Nunito', system-ui, sans-serif;
   --f-nota: 'Nunito', system-ui, sans-serif;
@@ -35,7 +47,12 @@
 
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
-body { background: var(--crema); overscroll-behavior: none; }
+body { overscroll-behavior: none; }
+
+/* Superficies con textura: pared de cal crema (fondo), pared oliva (cabeceras) y madera pintada (despensa). */
+body, .pared-crema { background-color: var(--crema); background-image: var(--pared-crema); background-size: var(--pared-crema-tam); }
+.pared-oliva { background-color: var(--oliva); background-image: var(--pared-oliva); background-size: var(--pared-oliva-tam); }
+.madera-oliva { background-color: var(--oliva); background-image: var(--madera-oliva); background-size: var(--madera-oliva-tam); }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
 

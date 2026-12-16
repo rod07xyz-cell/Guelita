@@ -113,7 +113,8 @@ export function ShelfJourney({ place, shelves, index, onIndex, from, itemsAt, on
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { delay: reduce ? 0 : 0.12, duration: 0.3 } }}
         exit={{ opacity: 0, transition: { duration: 0.25 } }}
-        style={{ position: 'absolute', inset: 0, background: 'var(--oliva)' }}
+        className="pared-oliva"
+        style={{ position: 'absolute', inset: 0 }}
       />
 
       <motion.header
