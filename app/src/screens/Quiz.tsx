@@ -1,7 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
-import { Panel } from '@/components/Panel';
 import { PHASES, STEPS, type Feedback, type Option, type Step } from '@/data/quiz';
 import { ALL_RECIPES } from '@/data/recipes';
 import { toggle } from '@/data/options';
@@ -22,9 +21,10 @@ const AUTO_MS = 280;
 const ink = 'var(--oliva-oscuro)';
 
 /** Imagen opcional: si el archivo aún no existe, se ve el emoji en su sitio. */
-function Pic({ src, emoji, size, round }: { src?: string; emoji: string; size: number; round?: boolean }) {
+function Pic({ src, emoji, size, tall }: { src?: string; emoji: string; size: number; tall?: boolean }) {
   const [broken, setBroken] = useState(false);
-  const box: CSSProperties = { width: size, height: size, borderRadius: round ? '50%' : 14, objectFit: 'cover', flex: 'none' };
+  /** `tall`: retrato 3:4 (la güelita); si no, cuadrado. */
+  const box: CSSProperties = { width: size, height: tall ? Math.round((size * 4) / 3) : size, borderRadius: tall ? 18 : 14, objectFit: 'cover', objectPosition: 'top', flex: 'none' };
   if (!src || broken) return <span aria-hidden style={{ ...box, display: 'grid', placeItems: 'center', fontSize: size * 0.5, background: 'var(--crema-oscura)' }}>{emoji}</span>;
   return <img src={src} alt="" onError={() => setBroken(true)} style={box} />;
 }
@@ -82,7 +82,7 @@ function Loading({ onDone }: { onDone: () => void }) {
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div style={{ textAlign: 'center', paddingTop: 30 }}>
-      <Pic src="/cuestionario/guelita-cocina.webp" emoji="🍲" size={160} round />
+      <Pic src="/cuestionario/guelita-cocina.webp" emoji="🍲" size={150} tall />
       <h2 className="titulo" style={{ fontSize: 26, margin: '20px 0 18px', color: ink }}>Preparando tu plan</h2>
       <ul style={{ listStyle: 'none', padding: 0, margin: '0 auto', maxWidth: 260, textAlign: 'left', fontWeight: 700, color: ink }}>
         {labels.map((l, i) => (
@@ -100,7 +100,7 @@ function CalcResult({ answers }: { answers: QuizAnswers }) {
   const names: Record<Meal, string> = { desayuno: 'Desayuno', comida: 'Comida', cena: 'Cena', snack: 'Snack' };
   return (
     <div>
-      <Pic src="/cuestionario/guelita-plato.webp" emoji="🔢" size={120} round />
+      <Pic src="/cuestionario/guelita-plato.webp" emoji="🔢" size={130} tall />
       <Heading title="Tus calorías orientativas" />
       {calc ? (
         <>
@@ -122,7 +122,7 @@ function Result({ profile }: { profile: Profile }) {
   const recipes = starterRecipes(ALL_RECIPES, profile);
   return (
     <div>
-      <Pic src="/cuestionario/guelita-celebra.webp" emoji="🎉" size={120} round />
+      <Pic src="/cuestionario/guelita-celebra.webp" emoji="🎉" size={130} tall />
       <Heading title="Tu plan está listo" />
       <p style={{ margin: '0 0 14px', fontWeight: 600, color: ink }}>Para empezar, estas recetas encajan contigo:</p>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 10 }}>
@@ -196,7 +196,7 @@ export function Quiz({ previous, initial, onDone, onCancel }: Props) {
       case 'inter':
         return (
           <div style={{ textAlign: 'center' }}>
-            {step.id === 'bienvenida' ? <div style={{ marginBottom: 18 }}><Panel /></div> : <div style={{ display: 'flex', justifyContent: 'center', margin: '8px 0 16px' }}><Pic src={step.image} emoji={step.emoji} size={170} round /></div>}
+            <div style={{ display: 'flex', justifyContent: 'center', margin: '4px 0 16px' }}><Pic src={step.image} emoji={step.emoji} size={190} tall /></div>
             <h2 className="titulo" style={{ fontSize: 28, margin: '0 0 10px', color: ink }}>{step.title}</h2>
             <p style={{ fontSize: 17, fontWeight: 600, margin: '0 0 18px', lineHeight: 1.4, color: ink }}>{renderTemplate(step.text, answers)}</p>
             {step.nameField && (
