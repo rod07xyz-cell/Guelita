@@ -56,8 +56,14 @@ export function StoreProvider({ children }: PropsWithChildren) {
     }
     if (!cloudEnabled) return;
     const timer = setTimeout(() => {
-      const at = localStorage.getItem(SAVED_AT_KEY);
-      if (cloudChecked.current && at) void saveRemote(data as Record<string, unknown>, at);
+      if (!cloudChecked.current) return;
+      // Datos que ya había antes de activar la nube: se les pone hora la primera vez para poder subirlos.
+      let at = localStorage.getItem(SAVED_AT_KEY);
+      if (!at) {
+        at = new Date().toISOString();
+        try { localStorage.setItem(SAVED_AT_KEY, at); } catch { /* da igual */ }
+      }
+      void saveRemote(data as Record<string, unknown>, at);
     }, CLOUD_DELAY_MS);
     return () => clearTimeout(timer);
   }, [state]);

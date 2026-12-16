@@ -40,7 +40,7 @@ export function RecipeView({ recipe, pantry, onClose, onCooked, seed }: { recipe
                     {ri.name ?? getIngredient(ri.id)?.name ?? ri.id} <span style={{ opacity: 0.7 }}>{ri.amount}</span>
                     {ri.optional && <span className="nota" style={{ fontSize: 17 }}> si hay</span>}
                   </span>
-                  <span className="nota" style={{ fontSize: 19, color: have ? 'var(--boli)' : 'var(--tomate)' }}>{have ? 'lo tienes' : 'comprar'}</span>
+                  <span className="nota" style={{ fontSize: 19, flexShrink: 0, marginLeft: 12, whiteSpace: 'nowrap', color: have ? 'var(--boli)' : 'var(--tomate)' }}>{have ? 'lo tienes' : 'comprar'}</span>
                 </li>
               );
             })}
