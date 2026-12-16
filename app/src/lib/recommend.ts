@@ -6,6 +6,8 @@ import { daysUntil } from './dates';
 export type Filters = {
   maxMinutes?: number;
   utensil?: Utensil;
+  /** Qué momento del día: por defecto comida y cena; los desayunos solo si se piden. */
+  meal?: 'desayuno';
   /** Solo recetas que se pueden hacer sin comprar nada. */
   noShopping?: boolean;
 };
@@ -30,7 +32,8 @@ export function isAvailable(pantry: PantryItem[], id: string): boolean {
 /** ¿Encaja la receta con la dieta, alergias y utensilios del perfil? */
 export function fitsProfile(recipe: Recipe, profile: Profile | null): boolean {
   if (!profile) return true;
-  if (recipe.utensils.some((u) => !profile.utensils.includes(u))) return false;
+  const has = (u: Utensil) => profile.utensils.includes(u);
+  if (recipe.utensilsAny ? !recipe.utensils.some(has) : recipe.utensils.some((u) => !has(u))) return false;
   return recipe.ingredients
     .filter((ri) => !ri.optional)
     .every((ri) => {
@@ -52,6 +55,7 @@ export function suggest(
 ): Suggestion[] {
   const out: Suggestion[] = [];
   for (const recipe of recipes) {
+    if ((recipe.meal === 'desayuno') !== (filters.meal === 'desayuno')) continue;
     if (!fitsProfile(recipe, profile)) continue;
     if (filters.maxMinutes && recipe.minutes > filters.maxMinutes) continue;
     if (filters.utensil && !recipe.utensils.includes(filters.utensil)) continue;

@@ -9,13 +9,21 @@ import type { Suggestion } from '@/lib/recommend';
 /** Estado del botón "invéntate algo" (solo sale si hay nube configurada). */
 export type Invent = { run: () => void; busy: boolean; error: string | null };
 
-export function Table({ open, onClose, suggestions, onPick, seed, invent }: { open: boolean; onClose: () => void; suggestions: Suggestion[]; onPick: (s: Suggestion) => void; seed: number; invent?: Invent }) {
+export function Table({ open, onClose, suggestions, onPick, seed, invent, meal, onMeal }: { meal?: 'desayuno'; onMeal: (m: 'desayuno' | undefined) => void; open: boolean; onClose: () => void; suggestions: Suggestion[]; onPick: (s: Suggestion) => void; seed: number; invent?: Invent }) {
   const [main, ...rest] = suggestions;
   return (
-    <Sheet open={open} onClose={onClose} title="¿Qué ceno hoy?">
+    <Sheet open={open} onClose={onClose} title={meal === 'desayuno' ? '¿Qué desayuno?' : '¿Qué ceno hoy?'}>
+      <div role="radiogroup" aria-label="Momento del día" style={{ display: 'flex', padding: 3, borderRadius: 12, background: 'var(--crema-oscura)', margin: '0 0 16px', width: 'fit-content' }}>
+        {([[undefined, 'Cena'], ['desayuno', 'Desayuno']] as const).map(([m, label]) => (
+          <button key={label} type="button" role="radio" aria-checked={meal === m} onClick={() => onMeal(m)}
+            style={{ border: 0, borderRadius: 9, padding: '8px 16px', fontWeight: 700, fontSize: 15, cursor: 'pointer', background: meal === m ? 'var(--nevera)' : 'transparent', color: 'var(--oliva-oscuro)' }}>
+            {label}
+          </button>
+        ))}
+      </div>
       {!main ? (
         <p style={{ fontSize: 18, lineHeight: 1.4 }}>
-          Con lo que hay no me sale nada decente, fi. Vacía la bolsa de la compra y te pongo la mesa.
+          {meal === 'desayuno' ? 'Con lo que hay no me sale ningún desayuno, fi. Apunta la compra y te lo preparo.' : 'Con lo que hay no me sale nada decente, fi. Vacía la bolsa de la compra y te pongo la mesa.'}
         </p>
       ) : (
         <>

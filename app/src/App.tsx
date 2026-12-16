@@ -5,7 +5,7 @@ import { Fridge } from '@/components/Fridge';
 import { Panel } from '@/components/Panel';
 import { Pantry } from '@/components/Pantry';
 import { ShelfJourney } from '@/components/ShelfJourney';
-import { getRecipe, RECIPES } from '@/data/recipes';
+import { ALL_RECIPES, getRecipe } from '@/data/recipes';
 import { shelfPhoto } from '@/data/geometry';
 import { pickScene, SCENES } from '@/data/shelfScenes';
 import { FRIDGE_SHELVES, PANTRY_SHELVES } from '@/data/shelves';
@@ -42,11 +42,12 @@ export default function App() {
   const fridgeBox = useRef<HTMLDivElement>(null);
   const pantryBox = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const [meal, setMeal] = useState<'desayuno' | undefined>(undefined);
   const [inventing, setInventing] = useState(false);
   const [inventError, setInventError] = useState<string | null>(null);
 
   const stats = useMemo(() => computeStats(state.cookLog), [state.cookLog]);
-  const suggestions = useMemo(() => (sheet === 'mesa' ? suggest(RECIPES, state.pantry, state.profile) : []), [sheet, state.pantry, state.profile]);
+  const suggestions = useMemo(() => (sheet === 'mesa' ? suggest(ALL_RECIPES, state.pantry, state.profile, { meal }) : []), [sheet, state.pantry, state.profile, meal]);
   const toReview = useMemo(() => state.pantry.filter((p) => daysSince(p.reviewedAt) >= 7), [state.pantry]);
   const item = state.pantry.find((p) => p.id === itemId) ?? null;
 
@@ -203,7 +204,7 @@ export default function App() {
       </AnimatePresence>
 
       <Bag open={sheet === 'bolsa'} onClose={() => setSheet(null)} onEmpty={empty} />
-      <Table open={sheet === 'mesa'} onClose={() => { setSheet(null); setInventError(null); }} suggestions={suggestions} seed={seed}
+      <Table meal={meal} onMeal={setMeal} open={sheet === 'mesa'} onClose={() => { setSheet(null); setInventError(null); }} suggestions={suggestions} seed={seed}
         invent={cloudEnabled && state.pantry.length > 0 ? { run: () => void invent(), busy: inventing, error: inventError } : undefined}
         onPick={(s: Suggestion) => { setSheet(null); setRecipe(getRecipe(s.recipe.id) ?? s.recipe); }} />
       <RecipeView recipe={recipe} pantry={state.pantry} seed={seed} onClose={() => setRecipe(null)}

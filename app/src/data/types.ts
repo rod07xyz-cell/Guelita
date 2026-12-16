@@ -1,6 +1,9 @@
 export type Zone = 'nevera' | 'congelador' | 'despensa';
 export type Stock = 'hay' | 'poco';
 export type Utensil = 'sarten' | 'micro' | 'horno' | 'olla';
+export type Meal = 'desayuno' | 'comida' | 'cena' | 'snack';
+export type Difficulty = 'facil' | 'media';
+export type Cost = 'barato' | 'normal';
 export type Diet = 'todo' | 'vegetariana' | 'vegana';
 export type Allergen = 'gluten' | 'lactosa' | 'huevo' | 'frutos-secos' | 'marisco' | 'pescado';
 
@@ -53,6 +56,17 @@ export type Recipe = {
   tip: string;
   /** true = receta de ejemplo para arrancar; Carlos la sustituirá por las suyas. */
   example?: boolean;
+  /** Momento del día. Sin valor: comida o cena. Los desayunos no salen en "¿Qué ceno hoy?". */
+  meal?: Meal;
+  difficulty?: Difficulty;
+  /** Lo que cuesta, por ración: barato (menos de 1,5 €) o normal. */
+  cost?: Cost;
+  /** Se puede preparar antes: la noche anterior (se deja en la nevera) o en tupper para varios días. */
+  prep?: 'noche-antes' | 'tupper';
+  /** true = basta con tener UNO de los utensilios (por ejemplo horno o micro). */
+  utensilsAny?: boolean;
+  /** Foto del plato (public/recetas/<id>.webp). Sin valor: se ve el hueco con el emoji. */
+  image?: string;
   /** true = la ha inventado la IA (Groq) con lo que hay en la nevera. */
   ai?: boolean;
 };
