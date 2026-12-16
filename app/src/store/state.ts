@@ -1,5 +1,5 @@
 import { getIngredient } from '@/data/ingredients';
-import type { CookLog, Ingredient, PantryItem, Profile, Stock, Zone } from '@/data/types';
+import type { Body, CookLog, Ingredient, PantryItem, Profile, QuizAnswers, Stock, Zone } from '@/data/types';
 import { addDays, daysUntil } from '@/lib/dates';
 import type { FridgeMode, Spot } from '@/lib/placement';
 
@@ -10,6 +10,10 @@ export type State = {
   cookLog: CookLog[];
   lastReviewAt: string | null;
   fridgeMode: FridgeMode;
+  /** Respuestas del cuestionario de bienvenida (null: todavía no lo ha hecho). */
+  quiz: QuizAnswers | null;
+  /** Datos para la calculadora de calorías; solo si la persona los dio. */
+  body: Body | null;
 };
 
 export const initialState: State = {
@@ -19,6 +23,8 @@ export const initialState: State = {
   cookLog: [],
   lastReviewAt: null,
   fridgeMode: 'ordenada',
+  quiz: null,
+  body: null,
 };
 
 export type NewItem = { ingredient: Ingredient | null; name: string; zone?: Zone };
@@ -28,6 +34,8 @@ export type ReviewAnswer = 'hay' | 'poco' | 'no';
 export type Action =
   | { type: 'hydrate'; state: Partial<State> }
   | { type: 'setProfile'; profile: Profile }
+  | { type: 'finishQuiz'; profile: Profile; quiz: QuizAnswers; body: Body | null }
+  | { type: 'clearBody' }
   | { type: 'addItems'; items: NewItem[]; now: string }
   | { type: 'setStock'; id: string; stock: Stock; now: string }
   | { type: 'removeItem'; id: string }
@@ -66,6 +74,13 @@ export function reducer(state: State, action: Action): State {
       return { ...state, ...action.state, hydrated: true };
     case 'setProfile':
       return { ...state, profile: action.profile };
+    case 'finishQuiz':
+      return { ...state, profile: action.profile, quiz: action.quiz, body: action.body };
+    case 'clearBody': {
+      // Se borran las medidas y lo que dependía de ellas, pero no el resto del cuestionario.
+      const { calEdad: _a, calAltura: _h, calPeso: _w, calSexo: _s, ...quiz } = state.quiz ?? {};
+      return { ...state, body: null, quiz: state.quiz ? { ...quiz, calQuiere: 'no' } : null };
+    }
     case 'addItems': {
       let pantry = state.pantry;
       for (const item of action.items) {
