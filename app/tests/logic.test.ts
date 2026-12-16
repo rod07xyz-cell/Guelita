@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import { INGREDIENTS } from '@/data/ingredients';
-import { RECIPES } from '@/data/recipes';
+import { ALL_RECIPES, RECIPES } from '@/data/recipes';
 import type { PantryItem, Profile } from '@/data/types';
 import { parseShopping } from '@/lib/parseShopping';
 import { fitsProfile, suggest } from '@/lib/recommend';
@@ -27,7 +27,7 @@ test('lo desconocido se guarda con su nombre', () => {
 
 test('todas las recetas usan ingredientes del catálogo', () => {
   const known = new Set(INGREDIENTS.map((i) => i.id));
-  for (const r of RECIPES) for (const ri of r.ingredients) assert.ok(known.has(ri.id), `${r.id}: ${ri.id}`);
+  for (const r of ALL_RECIPES) for (const ri of r.ingredients) assert.ok(known.has(ri.id), `${r.id}: ${ri.id}`);
 });
 
 const profile: Profile = { name: 'Test', diet: 'todo', allergens: [], utensils: ['sarten', 'olla', 'micro'] };
@@ -95,4 +95,13 @@ test('modo a mi manera respeta el sitio elegido', async () => {
   expect(spotOf(item)).toBe('puerta');
   expect(spotOf(item, 'libre')).toBe('balda-3');
   expect(spotOf({ ...item, spot: 'inventado' }, 'libre')).toBe('puerta');
+});
+
+test('los desayunos solo salen si se piden, y con utensilios alternativos basta uno', () => {
+  const pantry = pantryOf(['pan', 'tomate', 'queso', 'aceite', 'avena', 'platano', 'huevos', 'leche', 'levadura']);
+  const prof = { name: '', diet: 'todo', allergens: [], utensils: ['micro'] } as Profile;
+  assert.ok(suggest(ALL_RECIPES, pantry, prof).every((s) => s.recipe.meal !== 'desayuno'));
+  const ids = suggest(ALL_RECIPES, pantry, prof, { meal: 'desayuno' }).map((s) => s.recipe.id);
+  assert.ok(ids.length > 0 && !ids.includes('tostadas-tomate-mozzarella'), 'sin sartén no hay tostadas en sartén');
+  assert.ok(ids.includes('banana-bread'), 'con micro basta para el banana bread');
 });

@@ -20,12 +20,12 @@ const GROUPS: Record<FoodCategory, string[]> = {
   carne: ['pollo', 'carne-picada', 'lomo', 'chorizo', 'jamon', 'bacon', 'salchichas'],
   pescado: ['salmon', 'atun'],
   verdura: ['tomate', 'lechuga', 'zanahoria', 'pimiento', 'calabacin', 'champinones', 'espinacas', 'brocoli', 'pepino', 'patatas', 'cebolla', 'ajo', 'aguacate'],
-  fruta: ['limon', 'platano', 'manzana', 'nueces'],
+  fruta: ['limon', 'platano', 'manzana', 'nueces', 'frutos-rojos'],
   bebidas: ['bebida-avena', 'agua'],
   latas: ['lentejas', 'garbanzos', 'alubias', 'tomate-frito', 'maiz', 'caldo'],
-  'pasta-arroz': ['pasta', 'arroz', 'harina', 'avena', 'tortillas-trigo'],
+  'pasta-arroz': ['pasta', 'arroz', 'harina', 'avena', 'tortillas-trigo', 'cereales'],
   congelados: ['guisantes', 'verduras-cong', 'pizza', 'gambas', 'merluza'],
-  'especias-salsas': ['sal', 'aceite', 'pimenton', 'oregano', 'comino', 'curry', 'azucar'],
+  'especias-salsas': ['sal', 'aceite', 'pimenton', 'oregano', 'comino', 'curry', 'azucar', 'chia', 'miel', 'levadura', 'canela'],
   'pan-dulce': ['pan', 'galletas', 'cacao'],
 };
 

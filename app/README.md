@@ -25,6 +25,12 @@ Web instalable (PWA) hecha con React 19, Vite y Motion. Dirección visual **B ·
 
 Nada es liso: el fondo es una pared de cal crema, las cabeceras una pared de cal oliva y la despensa madera pintada de oliva. Son fotos de Higgsfield comprimidas y repetidas en espejo para que no se vean costuras (`public/textura/*.webp`). Para cambiarlas, sustituye el archivo o cambia la ruta en `src/theme.css` (variables `--pared-crema`, `--pared-oliva` y `--madera-oliva`, cada una con su tamaño `-tam`). Ningún otro archivo cambia.
 
+## Desayunos
+
+![Desayunos](../docs/capturas-react/37-desayunos.png)
+
+12 desayunos de estudiante (`src/data/breakfasts.ts`): tostadas, tortitas de avena, bowls, overnight oats, granola, banana bread, porridge con chía y tortilla de espinacas. Cada receta tiene dificultad, coste y si se puede dejar hecha (la noche antes o en tupper). En "¿Qué ceno hoy?" hay un selector **Cena / Desayuno**; los desayunos no salen en la cena. Con `utensilsAny` basta con tener uno de los utensilios (horno **o** micro). La foto de cada plato va en `public/recetas/<id>.webp` y se pone en el campo `image`; hasta entonces sale un hueco con el emoji. Los prompts de las fotos están en `docs/higgsfield-prompts-desayunos.md`. Las recetas también están en la tabla `recetas` de Supabase (solo lectura; `npx vite-node scripts/recetas-sql.ts` genera el SQL).
+
 ## Qué hace ya
 
 - **La cocina**: una nevera cuya puerta se abre en 3D (con muelle) y una despensa con dos puertas. Cada alimento está en su sitio: congelador, baldas, cajón de verduras, puerta, y las tres baldas de la despensa.

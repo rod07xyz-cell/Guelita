@@ -1,3 +1,4 @@
+import { BREAKFASTS } from './breakfasts';
 import type { Recipe } from './types';
 
 /**
@@ -335,7 +336,10 @@ export const RECIPES: Recipe[] = [
   },
 ];
 
-const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
+/** Todo lo que sabe la app: las de ejemplo y los desayunos. */
+export const ALL_RECIPES: Recipe[] = [...RECIPES, ...BREAKFASTS];
+
+const BY_ID = new Map(ALL_RECIPES.map((r) => [r.id, r]));
 
 export function getRecipe(id: string): Recipe | undefined {
   return BY_ID.get(id);

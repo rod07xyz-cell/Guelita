@@ -24,6 +24,28 @@ export function RecipeView({ recipe, pantry, onClose, onCooked, seed }: { recipe
     <Sheet open={Boolean(recipe)} onClose={close} title={recipe?.title ?? ''}>
       {recipe && phase === 'leer' && (
         <>
+          {recipe.meal && (
+            <div style={{ position: 'relative', aspectRatio: '16 / 10', margin: '0 0 14px', borderRadius: 10, overflow: 'hidden', boxShadow: '0 0 0 1px rgba(35,39,26,0.25)' }}>
+              {recipe.image ? (
+                <img src={recipe.image} alt={recipe.title} width={800} height={500} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              ) : (
+                // Hueco hasta que esté la foto: pared de cal con el emoji del plato.
+                <div aria-hidden className="pared-crema" style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', fontSize: 64 }}>{recipe.emoji}</div>
+              )}
+            </div>
+          )}
+          {(recipe.difficulty || recipe.cost || recipe.prep) && (
+            <p style={{ margin: '0 0 10px', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {[
+                recipe.difficulty && (recipe.difficulty === 'facil' ? 'Fácil' : 'Media'),
+                recipe.cost && (recipe.cost === 'barato' ? 'Barato' : 'Precio normal'),
+                recipe.prep === 'noche-antes' && 'Se deja la noche antes',
+                recipe.prep === 'tupper' && 'Aguanta en tupper',
+              ].filter(Boolean).map((t) => (
+                <span key={String(t)} style={{ border: '1px solid rgba(60,68,30,0.3)', borderRadius: 999, padding: '3px 10px', fontSize: 13, fontWeight: 700, color: 'var(--oliva)' }}>{t}</span>
+              ))}
+            </p>
+          )}
           <p style={{ margin: '0 0 14px', fontWeight: 600 }}>
             {recipe.minutes} minutos, para {recipe.servings}
             {recipe.example && <span className="nota" style={{ fontSize: 19, marginLeft: 8 }}>(receta de ejemplo)</span>}

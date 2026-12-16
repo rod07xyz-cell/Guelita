@@ -6,10 +6,20 @@ import { describe, expect, it } from 'vitest';
 import { ITEM_IMAGES, photoOf } from '@/data/foodImages';
 import { INGREDIENTS } from '@/data/ingredients';
 
+/** Alimentos nuevos (desayunos, 16 dic) cuya foto aún falta: mientras tanto usan la de su tipo. Vaciar al subir las fotos. */
+const SIN_FOTO_TODAVIA = ['chia', 'miel', 'cereales', 'levadura', 'canela', 'frutos-rojos'];
+
 describe('fotos de la comida', () => {
   it('cada alimento del catálogo tiene su foto colocada', () => {
-    const sinFoto = INGREDIENTS.filter((i) => !ITEM_IMAGES.has(i.id)).map((i) => i.id);
+    const sinFoto = INGREDIENTS.filter((i) => !ITEM_IMAGES.has(i.id) && !SIN_FOTO_TODAVIA.includes(i.id)).map((i) => i.id);
     expect(sinFoto).toEqual([]);
+  });
+
+  it('lo que aún no tiene foto propia usa la de su tipo', () => {
+    for (const id of SIN_FOTO_TODAVIA) {
+      const ing = INGREDIENTS.find((i) => i.id === id)!;
+      expect(photoOf({ ingredientId: id, zone: ing.zone }), id).toMatch(/^\/comida\/[a-z-]+\.webp$/);
+    }
   });
 
   it('las fotos que dice la lista existen de verdad', () => {
