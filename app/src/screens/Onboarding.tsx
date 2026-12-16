@@ -23,7 +23,7 @@ export function Onboarding({ onDone }: { onDone: (p: Profile) => void }) {
 
   return (
     <main className="app" style={{ padding: 0, minHeight: '100dvh' }}>
-      <header style={{ background: 'var(--oliva)', padding: '40px 20px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+      <header className="pared-oliva" style={{ padding: '40px 20px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <img src="/marca/icono.png" alt="" width={39} height={45} />
           <img src="/marca/nombre.png" alt="Güelita" height={45} width={186} />

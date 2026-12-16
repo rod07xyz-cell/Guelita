@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <!-- Provisional: pared de cal/yeso hecha con ruido. Se sustituye por la foto de Higgsfield (ver theme.css, variables pared-crema y pared-oliva). -->
+  <filter id="p" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="4" stitchTiles="stitch" result="manchas"/>
+    <feColorMatrix in="manchas" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.32 -0.08" result="sombra"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="4" seed="9" stitchTiles="stitch" result="grano"/>
+    <feDiffuseLighting in="grano" surfaceScale="1.6" diffuseConstant="1.15" lighting-color="#fff" result="relieve">
+      <feDistantLight azimuth="235" elevation="58"/>
+    </feDiffuseLighting>
+    <feFlood flood-color="rgb(192,101,62)" result="base"/>
+    <feBlend in="base" in2="relieve" mode="multiply" result="pintada"/>
+    <feComposite in="pintada" in2="base" operator="arithmetic" k1="0" k2="0.45" k3="0.55" k4="0" result="suave"/>
+    <feComposite in="sombra" in2="suave" operator="over"/>
+  </filter>
+  <rect width="360" height="360" filter="url(#p)"/>
+</svg>

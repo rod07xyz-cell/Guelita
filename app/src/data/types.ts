@@ -37,7 +37,8 @@ export type PantryItem = {
   spot?: string;
 };
 
-export type RecipeIngredient = { id: string; amount: string; optional?: boolean };
+/** `name` solo hace falta si el ingrediente no está en el catálogo (recetas inventadas por la IA). */
+export type RecipeIngredient = { id: string; amount: string; optional?: boolean; name?: string };
 
 export type Recipe = {
   id: string;
@@ -52,6 +53,8 @@ export type Recipe = {
   tip: string;
   /** true = receta de ejemplo para arrancar; Carlos la sustituirá por las suyas. */
   example?: boolean;
+  /** true = la ha inventado la IA (Groq) con lo que hay en la nevera. */
+  ai?: boolean;
 };
 
 export type Profile = {

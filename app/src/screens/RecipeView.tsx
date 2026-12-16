@@ -5,6 +5,7 @@ import { getIngredient } from '@/data/ingredients';
 import type { PantryItem, Recipe } from '@/data/types';
 import { cookedLine } from '@/lib/abuela';
 import { isAvailable } from '@/lib/recommend';
+import { normalize } from '@/lib/text';
 import { defaultCookResult, type CookResult } from '@/store/state';
 
 const NEXT: Record<CookResult[string], CookResult[string]> = { queda: 'poco', poco: 'acabado', acabado: 'queda' };
@@ -26,15 +27,17 @@ export function RecipeView({ recipe, pantry, onClose, onCooked, seed }: { recipe
           <p style={{ margin: '0 0 14px', fontWeight: 600 }}>
             {recipe.minutes} minutos, para {recipe.servings}
             {recipe.example && <span className="nota" style={{ fontSize: 19, marginLeft: 8 }}>(receta de ejemplo)</span>}
+            {recipe.ai && <span className="nota" style={{ fontSize: 15, marginLeft: 8 }}>(inventada por la güela, revisa que te cuadre)</span>}
           </p>
           <h3 className="titulo" style={{ fontSize: 20, margin: '0 0 8px' }}>Lo que necesitas</h3>
           <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 18px', display: 'grid', gap: 6 }}>
             {recipe.ingredients.map((ri) => {
-              const have = isAvailable(pantry, ri.id);
+              // Lo que no está en el catálogo (recetas de la IA) se busca por nombre en lo que tienes.
+              const have = isAvailable(pantry, ri.id) || Boolean(ri.name && pantry.some((p) => normalize(p.name) === normalize(ri.name!)));
               return (
                 <li key={ri.id} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px dashed var(--tinta)', paddingBottom: 4, fontSize: 17 }}>
                   <span style={{ textDecoration: have ? undefined : 'none', fontWeight: have ? 600 : 400 }}>
-                    {getIngredient(ri.id)?.name ?? ri.id} <span style={{ opacity: 0.7 }}>{ri.amount}</span>
+                    {ri.name ?? getIngredient(ri.id)?.name ?? ri.id} <span style={{ opacity: 0.7 }}>{ri.amount}</span>
                     {ri.optional && <span className="nota" style={{ fontSize: 17 }}> si hay</span>}
                   </span>
                   <span className="nota" style={{ fontSize: 19, color: have ? 'var(--boli)' : 'var(--tomate)' }}>{have ? 'lo tienes' : 'comprar'}</span>
