@@ -29,7 +29,7 @@ Nada es liso: el fondo es una pared de cal crema, las cabeceras una pared de cal
 
 ![Desayunos](../docs/capturas-react/37-desayunos.png)
 
-12 desayunos de estudiante (`src/data/breakfasts.ts`): tostadas, tortitas de avena, bowls, overnight oats, granola, banana bread, porridge con chía y tortilla de espinacas. Cada receta tiene dificultad, coste y si se puede dejar hecha (la noche antes o en tupper). En "¿Qué ceno hoy?" hay un selector **Cena / Desayuno**; los desayunos no salen en la cena. Con `utensilsAny` basta con tener uno de los utensilios (horno **o** micro). La foto de cada plato va en `public/recetas/<id>.webp` y se pone en el campo `image`; hasta entonces sale un hueco con el emoji. Los prompts de las fotos están en `docs/higgsfield-prompts-desayunos.md`. Las recetas también están en la tabla `recetas` de Supabase (solo lectura; `npx vite-node scripts/recetas-sql.ts` genera el SQL).
+12 desayunos de estudiante (`src/data/breakfasts.ts`): tostadas, tortitas de avena, bowls, overnight oats, granola, banana bread, porridge con chía y tortilla de espinacas. Cada receta tiene dificultad, coste y si se puede dejar hecha (la noche antes o en tupper). En "¿Qué ceno hoy?" hay un selector **Cena / Desayuno**; los desayunos no salen en la cena. Con `utensilsAny` basta con tener uno de los utensilios (horno **o** micro). La foto de cada plato está en `public/recetas/<id>.webp` (campo `image`); si falta alguna, sale un hueco con el emoji. Los prompts de las fotos están en `docs/higgsfield-prompts-desayunos.md`. Las recetas también están en la tabla `recetas` de Supabase (solo lectura; `npx vite-node scripts/recetas-sql.ts` genera el SQL).
 
 ## Qué hace ya
 

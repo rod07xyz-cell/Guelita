@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { ITEM_IMAGES, photoOf } from '@/data/foodImages';
+import { BREAKFASTS } from '@/data/breakfasts';
 import { INGREDIENTS } from '@/data/ingredients';
 
 /** Alimentos nuevos (desayunos, 16 dic) cuya foto aún falta: mientras tanto usan la de su tipo. Vaciar al subir las fotos. */
@@ -13,6 +14,10 @@ describe('fotos de la comida', () => {
   it('cada alimento del catálogo tiene su foto colocada', () => {
     const sinFoto = INGREDIENTS.filter((i) => !ITEM_IMAGES.has(i.id) && !SIN_FOTO_TODAVIA.includes(i.id)).map((i) => i.id);
     expect(sinFoto).toEqual([]);
+  });
+
+  it('cada desayuno tiene su foto', () => {
+    for (const r of BREAKFASTS) expect(existsSync(resolve(__dirname, `../public${r.image}`)), r.id).toBe(true);
   });
 
   it('lo que aún no tiene foto propia usa la de su tipo', () => {
