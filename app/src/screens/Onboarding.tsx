@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { Panel } from '@/components/Panel';
 import { DIETS, toggle } from '@/data/options';
 import type { Diet, Profile, Utensil } from '@/data/types';
 
@@ -30,7 +31,8 @@ export function Onboarding({ onDone }: { onDone: (p: Profile) => void }) {
         </div>
         <p style={{ margin: 0, color: 'var(--crema)', fontWeight: 600, fontSize: 15, opacity: 0.85 }}>La comida de la abuela, donde estés</p>
       </header>
-      <div style={{ padding: '28px 20px 40px' }}>
+      <div style={{ padding: '20px 20px 0' }}><Panel /></div>
+      <div style={{ padding: '24px 20px 40px' }}>
         <p style={{ fontSize: 22, fontWeight: 700, color: 'var(--oliva-oscuro)', margin: '0 0 24px', lineHeight: 1.25 }}>
           Ay, fíu, que no comes bien. Cuéntame tres cosas y te digo qué cenar con lo que tengas.
         </p>

@@ -2,6 +2,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/r
 import { useMemo, useRef, useState } from 'react';
 
 import { Fridge } from '@/components/Fridge';
+import { Panel } from '@/components/Panel';
 import { Pantry } from '@/components/Pantry';
 import { ShelfJourney } from '@/components/ShelfJourney';
 import { getRecipe, RECIPES } from '@/data/recipes';
@@ -111,6 +112,7 @@ export default function App() {
           <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--crema)' }}>{greeting(state.profile.name || undefined)}</span>
         </header>
 
+        <div style={{ marginBottom: 20 }}><Panel /></div>
         <motion.div ref={fridgeBox} animate={zoomed('nevera')} transition={zoomTransition} style={{ transformOrigin: journey?.place === 'nevera' ? origin : '50% 50%' }}>
         <Fridge
           onEnter={enter('nevera')}
