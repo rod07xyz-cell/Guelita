@@ -4,7 +4,7 @@
 // Solo la pueden llamar usuarios con sesión (también anónimos): Supabase comprueba el JWT antes de entrar.
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const MODEL = Deno.env.get('GROQ_MODEL') ?? 'llama-3.3-70b-versatile';
+const MODEL = Deno.env.get('GROQ_MODEL') ?? 'openai/gpt-oss-120b';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -73,7 +73,9 @@ Deno.serve(async (req) => {
     body: JSON.stringify({
       model: MODEL,
       temperature: 0.8,
-      max_tokens: 900,
+      // gpt-oss "piensa" antes de contestar: poco esfuerzo y margen para que quepa la receta.
+      reasoning_effort: 'low',
+      max_completion_tokens: 2500,
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: SISTEMA },
@@ -83,8 +85,10 @@ Deno.serve(async (req) => {
   });
   if (r.status === 429) return json({ error: 'Límite gratis de Groq alcanzado, prueba en un rato' }, 429);
   if (!r.ok) {
-    console.error('Groq', r.status, await r.text());
-    return json({ error: 'Groq no respondió' }, 502);
+    const detalle = (await r.text()).slice(0, 300);
+    console.error('Groq', r.status, detalle);
+    // El detalle (código y mensaje de Groq, nunca la clave) ayuda a ver por qué falla.
+    return json({ error: 'Groq no respondió', estado: r.status, detalle }, 502);
   }
   const salida = await r.json();
   try {
