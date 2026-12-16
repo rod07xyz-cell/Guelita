@@ -24,18 +24,19 @@
   --golpe: 0 1px 2px rgba(60, 68, 30, 0.08);
 
   /*
-   * TEXTURAS: el ÚNICO sitio donde se eligen. Ahora son provisionales (SVG con ruido, public/textura/*.svg).
-   * Cuando lleguen las fotos de Higgsfield: copiarlas a public/textura/ (p. ej. pared-oliva.webp) y cambiar
-   * aquí la ruta y el tamaño del azulejo (lo que mide la foto al repetirse, en px de pantalla).
+   * TEXTURAS: el ÚNICO sitio donde se eligen. Son fotos de Higgsfield (yeso crema, cal oliva oscura y cal oliva)
+   * comprimidas y repetidas en espejo para que no se vean costuras (public/textura/*.webp). El terracota de los
+   * botones sigue siendo un SVG provisional. Para cambiarlas: sustituir el archivo, o la ruta y el tamaño del azulejo
+   * (lo que mide al repetirse, en px de pantalla) aquí.
    */
-  --pared-crema: url('/textura/pared-crema.svg');
-  --pared-crema-tam: 360px;
-  --pared-oliva: url('/textura/pared-oliva.svg');
-  --pared-oliva-tam: 360px;
+  --pared-crema: url('/textura/pared-crema.webp');
+  --pared-crema-tam: 640px;
+  --pared-oliva: url('/textura/pared-oliva.webp');
+  --pared-oliva-tam: 640px;
   --pared-terracota: url('/textura/pared-terracota.svg');
   --pared-terracota-tam: 360px;
-  --madera-oliva: url('/textura/madera-oliva.svg');
-  --madera-oliva-tam: 320px;
+  --madera-oliva: url('/textura/madera-oliva.webp');
+  --madera-oliva-tam: 640px;
 
   --f-titulo: 'Fraunces', Georgia, serif;
   --f-texto: 'Nunito', system-ui, sans-serif;
