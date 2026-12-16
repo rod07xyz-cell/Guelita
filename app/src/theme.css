@@ -7,6 +7,7 @@
   --crema: #F5ECDD;
   --crema-oscura: #E9DDC8;
   --terracota: #C0653E;
+  --placa: #F7F0E1;
 
   /* Nombres antiguos, ahora apuntando a la marca para que todas las pantallas cambien a la vez. */
   --menta: var(--crema);
@@ -73,17 +74,19 @@ button { font: inherit; color: inherit; }
 .boton {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 54px; padding: 0 16px;
-  border: 0; border-radius: 10px;
+  /* Marco fino claro, como la placa de un interruptor: el botón no se funde con la pared. */
+  border: 4px solid var(--placa); border-radius: 12px; background-clip: padding-box;
   background-color: var(--terracota); background-image: var(--pared-terracota); background-size: var(--pared-terracota-tam);
   color: #FFF8EC;
   font-family: var(--f-titulo); font-weight: 700; font-size: 17px; white-space: nowrap; cursor: pointer;
   text-shadow: 0 1px 0 rgba(60, 68, 30, 0.35);
-  /* Como yeso pintado en relieve: luz arriba, sombra abajo. */
-  box-shadow: inset 0 1px 0 rgba(255, 248, 236, 0.28), inset 0 -2px 0 rgba(35, 39, 26, 0.22), 0 2px 5px rgba(35, 39, 26, 0.25);
+  /* Pulsador en relieve (luz arriba, sombra abajo) dentro de la placa, que tiene su filo y su sombra en la pared. */
+  box-shadow: inset 0 0 0 1px rgba(35, 39, 26, 0.4), inset 0 2px 0 rgba(255, 248, 236, 0.25), inset 0 -3px 0 rgba(35, 39, 26, 0.22),
+    0 0 0 1px rgba(35, 39, 26, 0.35), 0 3px 6px rgba(35, 39, 26, 0.3);
   transition: transform 80ms ease, filter 80ms ease, box-shadow 80ms ease;
 }
-.boton:active { transform: translateY(1px) scale(0.99); filter: brightness(0.95); box-shadow: inset 0 2px 3px rgba(35, 39, 26, 0.3); }
-.boton--claro { background: #FFFCF6; text-shadow: none; box-shadow: inset 0 -2px 0 rgba(60, 68, 30, 0.12), 0 1px 3px rgba(35, 39, 26, 0.15); color: var(--oliva-oscuro); border: 1px solid rgba(60, 68, 30, 0.2); }
+.boton:active { transform: translateY(1px); filter: brightness(0.95); box-shadow: inset 0 0 0 1px rgba(35, 39, 26, 0.45), inset 0 3px 5px rgba(35, 39, 26, 0.35), 0 0 0 1px rgba(35, 39, 26, 0.35), 0 1px 2px rgba(35, 39, 26, 0.3); }
+.boton--claro { background: #FFFCF6; text-shadow: none; color: var(--oliva-oscuro); box-shadow: inset 0 0 0 1px rgba(35, 39, 26, 0.3), inset 0 -3px 0 rgba(60, 68, 30, 0.1), 0 0 0 1px rgba(35, 39, 26, 0.3), 0 3px 6px rgba(35, 39, 26, 0.25); }
 .boton--maiz { background-color: var(--oliva); background-image: var(--pared-oliva); background-size: var(--pared-oliva-tam); color: #FFF8EC; }
 
 .cartel {
