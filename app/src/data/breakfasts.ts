@@ -3,9 +3,9 @@ import type { Recipe } from './types';
 /**
  * Desayunos de estudiante (lista de Carlos, 16 dic), ampliados con pasos propios.
  * Rápidos, sanos y baratos. `prep` dice si se pueden dejar hechos. Las fotos van en public/recetas/<id>.webp;
- * mientras no estén, la receta enseña un hueco con el emoji (campo `image`).
+ * si alguna falta, la receta enseña un hueco con el emoji.
  */
-export const BREAKFASTS: Recipe[] = [
+const SIN_FOTO: Recipe[] = [
   {
     id: 'tostadas-tomate-mozzarella',
     title: 'Tostadas de tomate y mozzarella',
@@ -271,3 +271,6 @@ export const BREAKFASTS: Recipe[] = [
     tip: 'Fría aguanta bien en tupper hasta 2 días: perfecta para llevar a la facultad.',
   },
 ];
+
+/** Cada desayuno con su foto (public/recetas/<id>.webp). */
+export const BREAKFASTS: Recipe[] = SIN_FOTO.map((r) => ({ ...r, image: `/recetas/${r.id}.webp` }));
