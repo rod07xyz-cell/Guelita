@@ -19,7 +19,7 @@ export type NumberField = { key: string; label: string; unit: string; min: numbe
 type Base = { id: string; phase: PhaseId; skip?: (a: QuizAnswers) => boolean };
 export type Step = Base &
   (
-    | { kind: 'inter'; title: string; text: string; emoji: string; image?: string; button?: string; nameField?: boolean }
+    | { kind: 'inter'; title: string; text: string; emoji: string; image?: string; /** Gesto animado de la güelita; si falta, foto fija. */ anim?: 'saluda' | 'celebra' | 'piensa'; button?: string; nameField?: boolean }
     | { kind: 'single'; title: string; subtitle?: string; options: Option[]; feedback?: boolean }
     | { kind: 'multi'; title: string; subtitle?: string; options: Option[]; exclusive?: string[] }
     | { kind: 'likert'; statement: string; low: string; high: string; feedback: { low: Feedback; mid: Feedback; high: Feedback } }
@@ -44,7 +44,7 @@ const noCook = (a: QuizAnswers) => a.depFrec === 'nada';
 const noCalories = (a: QuizAnswers) => a.calQuiere !== 'si';
 
 export const STEPS: Step[] = [
-  { id: 'bienvenida', phase: 'casa', kind: 'inter', emoji: '👋', image: `${P}/guelita-saluda.webp`, title: 'Vamos a conocerte',
+  { id: 'bienvenida', phase: 'casa', kind: 'inter', emoji: '👋', image: `${P}/guelita-saluda.webp`, anim: 'saluda', title: 'Vamos a conocerte',
     text: 'Te hacemos unas preguntas para recomendarte recetas que de verdad te encajen. Son unos 3 minutos y puedes cambiarlo todo después.', button: 'Empezar', nameField: true },
   { id: 'casa', phase: 'casa', kind: 'single', title: '¿Dónde cocinas normalmente?', subtitle: 'Así sabemos qué cocina tienes a mano.', options: [
     { value: 'residencia', label: 'Residencia', emoji: '🏢', image: `${P}/casa-residencia.webp` },
@@ -114,3 +114,24 @@ export const STEPS: Step[] = [
   { id: 'carga', phase: 'plan', kind: 'loading' },
   { id: 'resultado', phase: 'plan', kind: 'result' },
 ];
+
+/**
+ * Foto que rellena el hueco bajo las preguntas cortas, para que la pantalla no quede vacía.
+ * Solo las preguntas de pocas opciones; las largas ya llenan la pantalla.
+ */
+export const DECO: Record<string, string> = {
+  personas: '/panel/mezclas.webp',
+  tiempo: '/recetas/tostadas-tomate-mozzarella.webp',
+  frecuencia: '/panel/lentejas.webp',
+  tiraComida: '/panel/nevera.webp',
+  nivel: '/recetas/banana-bread.webp',
+  presupuesto: '/panel/que-cocino.webp',
+  comidas: '/recetas/bowl-yogur-fruta-avena.webp',
+  metaSemanal: '/panel/pollo-arroz.webp',
+  depFrec: '/recetas/tortitas-avena.webp',
+  calQuiere: '/recetas/granola-horno.webp',
+  calMeta: '/recetas/overnight-oats.webp',
+  calEdad: '/recetas/yogur-griego-cereales-frutos-rojos.webp',
+  calSexo: '/recetas/porridge-chia.webp',
+  calMedidas: '/recetas/tostada-huevo-aguacate.webp',
+};

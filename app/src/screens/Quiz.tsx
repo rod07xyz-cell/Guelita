@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
-import { PHASES, STEPS, type Feedback, type Option, type Step } from '@/data/quiz';
+import { DECO, PHASES, STEPS, type Feedback, type Option, type Step } from '@/data/quiz';
 import { ALL_RECIPES } from '@/data/recipes';
 import { toggle } from '@/data/options';
 import type { Body, Meal, Profile, QuizAnswers } from '@/data/types';
@@ -29,6 +29,14 @@ function Pic({ src, emoji, size, tall }: { src?: string; emoji: string; size: nu
   return <img src={src} alt="" onError={() => setBroken(true)} style={box} />;
 }
 
+/** La güelita en movimiento y sin fondo (WebP animado). Con "reducir movimiento" se ve quieta; si no carga, queda la foto de siempre. */
+function Abuela({ gesto, width, fallback }: { gesto: 'saluda' | 'celebra' | 'piensa'; width: number; fallback: ReactNode }) {
+  const reduce = useReducedMotion();
+  const [broken, setBroken] = useState(false);
+  if (broken) return <>{fallback}</>;
+  return <img src={`/cuestionario/guelita-${gesto}-${reduce ? 'quieta' : 'anim'}.webp`} alt="" onError={() => setBroken(true)} style={{ width, height: 'auto', display: 'block' }} />;
+}
+
 const choice = (active: boolean): CSSProperties => ({
   display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', padding: '14px 16px', fontSize: 17, fontWeight: 700, cursor: 'pointer',
   borderRadius: 14, color: ink, fontFamily: 'var(--f-texto)',
@@ -42,6 +50,17 @@ function FeedbackCard({ fb }: { fb: Feedback }) {
       <p style={{ margin: 0, fontWeight: 800 }}>{fb.title} {fb.emoji}</p>
       <p style={{ margin: '4px 0 0', fontSize: 15, fontWeight: 600 }}>{fb.text}</p>
     </motion.div>
+  );
+}
+
+/** Foto que ocupa el hueco que deja una pregunta corta. Si no carga, no se ve nada. */
+function Deco({ src }: { src: string }) {
+  const [broken, setBroken] = useState(false);
+  if (broken) return null;
+  return (
+    <div aria-hidden style={{ flex: 1, minHeight: 110, maxHeight: 460, marginTop: 22, borderRadius: 18, overflow: 'hidden', position: 'relative', boxShadow: '0 2px 8px rgba(60,68,30,0.18)' }}>
+      <img src={src} alt="" onError={() => setBroken(true)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+    </div>
   );
 }
 
@@ -82,7 +101,7 @@ function Loading({ onDone }: { onDone: () => void }) {
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div style={{ textAlign: 'center', paddingTop: 30 }}>
-      <Pic src="/cuestionario/guelita-cocina.webp" emoji="🍲" size={150} tall />
+      <Abuela gesto="piensa" width={170} fallback={<Pic src="/cuestionario/guelita-cocina.webp" emoji="🍲" size={150} tall />} />
       <h2 className="titulo" style={{ fontSize: 26, margin: '20px 0 18px', color: ink }}>Preparando tu plan</h2>
       <ul style={{ listStyle: 'none', padding: 0, margin: '0 auto', maxWidth: 260, textAlign: 'left', fontWeight: 700, color: ink }}>
         {labels.map((l, i) => (
@@ -122,7 +141,7 @@ function Result({ profile }: { profile: Profile }) {
   const recipes = starterRecipes(ALL_RECIPES, profile);
   return (
     <div>
-      <Pic src="/cuestionario/guelita-celebra.webp" emoji="🎉" size={130} tall />
+      <Abuela gesto="celebra" width={150} fallback={<Pic src="/cuestionario/guelita-celebra.webp" emoji="🎉" size={130} tall />} />
       <Heading title="Tu plan está listo" />
       <p style={{ margin: '0 0 14px', fontWeight: 600, color: ink }}>Para empezar, estas recetas encajan contigo:</p>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 10 }}>
@@ -196,7 +215,7 @@ export function Quiz({ previous, initial, onDone, onCancel }: Props) {
       case 'inter':
         return (
           <div style={{ textAlign: 'center' }}>
-            <div style={{ display: 'flex', justifyContent: 'center', margin: '4px 0 16px' }}><Pic src={step.image} emoji={step.emoji} size={190} tall /></div>
+            <div style={{ display: 'flex', justifyContent: 'center', margin: '4px 0 16px' }}>{step.anim ? <Abuela gesto={step.anim} width={220} fallback={<Pic src={step.image} emoji={step.emoji} size={190} tall />} /> : <Pic src={step.image} emoji={step.emoji} size={190} tall />}</div>
             <h2 className="titulo" style={{ fontSize: 28, margin: '0 0 10px', color: ink }}>{step.title}</h2>
             <p style={{ fontSize: 17, fontWeight: 600, margin: '0 0 18px', lineHeight: 1.4, color: ink }}>{renderTemplate(step.text, answers)}</p>
             {step.nameField && (
@@ -313,8 +332,9 @@ export function Quiz({ previous, initial, onDone, onCancel }: Props) {
 
       <AnimatePresence mode="wait">
         <motion.div key={step.id} initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -24 }} transition={{ duration: 0.18 }}
-          style={{ flex: 1, padding: '22px 20px 120px' }}>
-          {body}
+          style={{ flex: 1, padding: '22px 20px 120px', display: 'flex', flexDirection: 'column' }}>
+          <div>{body}</div>
+          {DECO[step.id] && <Deco src={DECO[step.id]} />}
         </motion.div>
       </AnimatePresence>
 
