@@ -114,3 +114,24 @@ export const STEPS: Step[] = [
   { id: 'carga', phase: 'plan', kind: 'loading' },
   { id: 'resultado', phase: 'plan', kind: 'result' },
 ];
+
+/**
+ * Foto que rellena el hueco bajo las preguntas cortas, para que la pantalla no quede vacía.
+ * Solo las preguntas de pocas opciones; las largas ya llenan la pantalla.
+ */
+export const DECO: Record<string, string> = {
+  personas: '/panel/mezclas.webp',
+  tiempo: '/recetas/tostadas-tomate-mozzarella.webp',
+  frecuencia: '/panel/lentejas.webp',
+  tiraComida: '/panel/nevera.webp',
+  nivel: '/recetas/banana-bread.webp',
+  presupuesto: '/panel/que-cocino.webp',
+  comidas: '/recetas/bowl-yogur-fruta-avena.webp',
+  metaSemanal: '/panel/pollo-arroz.webp',
+  depFrec: '/recetas/tortitas-avena.webp',
+  calQuiere: '/recetas/granola-horno.webp',
+  calMeta: '/recetas/overnight-oats.webp',
+  calEdad: '/recetas/yogur-griego-cereales-frutos-rojos.webp',
+  calSexo: '/recetas/porridge-chia.webp',
+  calMedidas: '/recetas/tostada-huevo-aguacate.webp',
+};

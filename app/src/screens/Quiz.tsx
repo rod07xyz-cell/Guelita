@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
-import { PHASES, STEPS, type Feedback, type Option, type Step } from '@/data/quiz';
+import { DECO, PHASES, STEPS, type Feedback, type Option, type Step } from '@/data/quiz';
 import { ALL_RECIPES } from '@/data/recipes';
 import { toggle } from '@/data/options';
 import type { Body, Meal, Profile, QuizAnswers } from '@/data/types';
@@ -50,6 +50,17 @@ function FeedbackCard({ fb }: { fb: Feedback }) {
       <p style={{ margin: 0, fontWeight: 800 }}>{fb.title} {fb.emoji}</p>
       <p style={{ margin: '4px 0 0', fontSize: 15, fontWeight: 600 }}>{fb.text}</p>
     </motion.div>
+  );
+}
+
+/** Foto que ocupa el hueco que deja una pregunta corta. Si no carga, no se ve nada. */
+function Deco({ src }: { src: string }) {
+  const [broken, setBroken] = useState(false);
+  if (broken) return null;
+  return (
+    <div aria-hidden style={{ flex: 1, minHeight: 110, maxHeight: 460, marginTop: 22, borderRadius: 18, overflow: 'hidden', position: 'relative', boxShadow: '0 2px 8px rgba(60,68,30,0.18)' }}>
+      <img src={src} alt="" onError={() => setBroken(true)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+    </div>
   );
 }
 
@@ -321,8 +332,9 @@ export function Quiz({ previous, initial, onDone, onCancel }: Props) {
 
       <AnimatePresence mode="wait">
         <motion.div key={step.id} initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -24 }} transition={{ duration: 0.18 }}
-          style={{ flex: 1, padding: '22px 20px 120px' }}>
-          {body}
+          style={{ flex: 1, padding: '22px 20px 120px', display: 'flex', flexDirection: 'column' }}>
+          <div>{body}</div>
+          {DECO[step.id] && <Deco src={DECO[step.id]} />}
         </motion.div>
       </AnimatePresence>
 
