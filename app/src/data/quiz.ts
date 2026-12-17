@@ -19,7 +19,7 @@ export type NumberField = { key: string; label: string; unit: string; min: numbe
 type Base = { id: string; phase: PhaseId; skip?: (a: QuizAnswers) => boolean };
 export type Step = Base &
   (
-    | { kind: 'inter'; title: string; text: string; emoji: string; image?: string; button?: string; nameField?: boolean }
+    | { kind: 'inter'; title: string; text: string; emoji: string; image?: string; /** Gesto animado de la güelita; si falta, foto fija. */ anim?: 'saluda' | 'celebra' | 'piensa'; button?: string; nameField?: boolean }
     | { kind: 'single'; title: string; subtitle?: string; options: Option[]; feedback?: boolean }
     | { kind: 'multi'; title: string; subtitle?: string; options: Option[]; exclusive?: string[] }
     | { kind: 'likert'; statement: string; low: string; high: string; feedback: { low: Feedback; mid: Feedback; high: Feedback } }
@@ -44,7 +44,7 @@ const noCook = (a: QuizAnswers) => a.depFrec === 'nada';
 const noCalories = (a: QuizAnswers) => a.calQuiere !== 'si';
 
 export const STEPS: Step[] = [
-  { id: 'bienvenida', phase: 'casa', kind: 'inter', emoji: '👋', image: `${P}/guelita-saluda.webp`, title: 'Vamos a conocerte',
+  { id: 'bienvenida', phase: 'casa', kind: 'inter', emoji: '👋', image: `${P}/guelita-saluda.webp`, anim: 'saluda', title: 'Vamos a conocerte',
     text: 'Te hacemos unas preguntas para recomendarte recetas que de verdad te encajen. Son unos 3 minutos y puedes cambiarlo todo después.', button: 'Empezar', nameField: true },
   { id: 'casa', phase: 'casa', kind: 'single', title: '¿Dónde cocinas normalmente?', subtitle: 'Así sabemos qué cocina tienes a mano.', options: [
     { value: 'residencia', label: 'Residencia', emoji: '🏢', image: `${P}/casa-residencia.webp` },
