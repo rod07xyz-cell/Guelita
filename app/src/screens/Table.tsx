@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 
 import { Sheet } from '@/components/Sheet';
+import { LINEN, PLATE } from '@/components/vajilla';
 import { getIngredient } from '@/data/ingredients';
 import { rescueLine, suggestLine } from '@/lib/abuela';
 import type { Suggestion } from '@/lib/recommend';
@@ -9,7 +10,7 @@ import type { Suggestion } from '@/lib/recommend';
 /** Estado del botón "invéntate algo" (solo sale si hay nube configurada). */
 export type Invent = { run: () => void; busy: boolean; error: string | null };
 
-export function Table({ open, onClose, suggestions, onPick, seed, invent, meal, onMeal }: { meal?: 'desayuno'; onMeal: (m: 'desayuno' | undefined) => void; open: boolean; onClose: () => void; suggestions: Suggestion[]; onPick: (s: Suggestion) => void; seed: number; invent?: Invent }) {
+export function Table({ open, onClose, suggestions, onPick, seed, invent, meal, onMeal }: { meal?: 'desayuno'; onMeal: (m: 'desayuno' | undefined) => void; open: boolean; onClose: () => void; suggestions: Suggestion[]; onPick: (s: Suggestion, from: DOMRect) => void; seed: number; invent?: Invent }) {
   const [main, ...rest] = suggestions;
   return (
     <Sheet open={open} onClose={onClose} title={meal === 'desayuno' ? '¿Qué desayuno?' : '¿Qué ceno hoy?'}>
@@ -27,8 +28,7 @@ export function Table({ open, onClose, suggestions, onPick, seed, invent, meal, 
       ) : (
         <>
           <p className="nota" style={{ fontSize: 24, margin: '0 0 8px' }}>{suggestLine(seed)}</p>
-          {/* Mantel de lino crema (trama fina), nada de cuadros. */}
-          <div style={{ position: 'relative', border: 'var(--trazo)', borderRadius: 4, padding: '28px 12px 20px', backgroundColor: '#EFE4CF', backgroundImage: 'repeating-linear-gradient(0deg, rgba(60,68,30,0.05) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(255,255,255,0.35) 0 1px, transparent 1px 4px), var(--pared-crema)', backgroundSize: 'auto, auto, var(--pared-crema-tam)' }}>
+          <div style={{ ...LINEN, position: 'relative', border: 'var(--trazo)', borderRadius: 4, padding: '28px 12px 20px' }}>
             <Plate s={main} big onPick={onPick} delay={0.15} />
             <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: 18 }}>
               {rest.slice(0, 2).map((s, i) => (
@@ -55,18 +55,23 @@ export function Table({ open, onClose, suggestions, onPick, seed, invent, meal, 
   );
 }
 
-function Plate({ s, big, onPick, delay }: { s: Suggestion; big?: boolean; onPick: (s: Suggestion) => void; delay: number }) {
+function Plate({ s, big, onPick, delay }: { s: Suggestion; big?: boolean; onPick: (s: Suggestion, from: DOMRect) => void; delay: number }) {
   const size = big ? 230 : 140;
   return (
     <motion.button
       type="button"
-      onClick={() => onPick(s)}
+      onClick={(e) => {
+        const from = e.currentTarget.getBoundingClientRect();
+        // Desde aquí sigue el que viaja a la receta: este deja su hueco en la mesa.
+        e.currentTarget.style.visibility = 'hidden';
+        onPick(s, from);
+      }}
       initial={{ y: -260, rotate: big ? -20 : 15, opacity: 0 }}
       animate={{ y: 0, rotate: 0, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 220, damping: 15, delay }}
       whileTap={{ scale: 0.95 }}
-      style={{ display: 'block', margin: big ? '0 auto' : 0, width: size, height: size, borderRadius: '50%', border: 'var(--trazo)', background: 'var(--nevera)', boxShadow: '0 8px 18px rgba(35,39,26,0.22), 0 1px 2px rgba(35,39,26,0.2)', cursor: 'pointer', padding: big ? 26 : 14, position: 'relative' }}>
-      <span aria-hidden style={{ position: 'absolute', inset: big ? 18 : 11, borderRadius: '50%', border: '1px solid rgba(60,68,30,0.25)' }} />
+      style={{ display: 'block', margin: big ? '0 auto' : 0, ...PLATE, width: size, height: size, border: 0, color: 'inherit', cursor: 'pointer', padding: big ? 26 : 14, position: 'relative' }}>
+      <span aria-hidden style={{ position: 'absolute', inset: '8%', borderRadius: '50%', border: '1px solid rgba(60,68,30,0.22)' }} />
       <span style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', textAlign: 'center' }}>
         <span className="titulo" style={{ fontSize: big ? 24 : 15 }}>{s.recipe.title}</span>
         <span style={{ fontSize: big ? 15 : 12, fontWeight: 600, marginTop: 6 }}>

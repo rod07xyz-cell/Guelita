@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { Cooked } from '@/components/Cooked';
+import { RecipeHero } from '@/components/RecipeHero';
 import { Sheet } from '@/components/Sheet';
 import { Stepper } from '@/components/Stepper';
 import { ink } from '@/components/ui';
@@ -15,8 +17,9 @@ import { defaultCookResult, type CookResult } from '@/store/state';
 const NEXT: Record<CookResult[string], CookResult[string]> = { queda: 'poco', poco: 'acabado', acabado: 'queda' };
 const LABEL: Record<CookResult[string], string> = { queda: 'queda', poco: 'queda poco', acabado: 'se acabó' };
 
-export function RecipeView({ recipe, pantry, onClose, onCooked, seed, counting, onLog }: { /** Si se enseñan calorías (calculadora activada). */ counting: boolean; onLog: (entry: Omit<FoodEntry, 'id'>) => void; recipe: Recipe | null; pantry: PantryItem[]; onClose: () => void; onCooked: (r: Recipe, result: CookResult) => void; seed: number }) {
+export function RecipeView({ recipe, pantry, onClose, onCooked, seed, counting, onLog, from, week }: { /** Dónde estaba el plato que se ha tocado, para que viaje hasta la receta. */ from: DOMRect | null; /** Platos cocinados esta semana. */ week: number; /** Si se enseñan calorías (calculadora activada). */ counting: boolean; onLog: (entry: Omit<FoodEntry, 'id'>) => void; recipe: Recipe | null; pantry: PantryItem[]; onClose: () => void; onCooked: (r: Recipe, result: CookResult) => void; seed: number }) {
   const [phase, setPhase] = useState<'leer' | 'gastado' | 'hecho'>('leer');
+  const [before, setBefore] = useState(0);
   const [result, setResult] = useState<CookResult>({});
 
   const kcal = recipe ? recipeKcal(recipe) : null;
@@ -30,16 +33,7 @@ export function RecipeView({ recipe, pantry, onClose, onCooked, seed, counting, 
     <Sheet open={Boolean(recipe)} onClose={close} title={recipe?.title ?? ''}>
       {recipe && phase === 'leer' && (
         <>
-          {recipe.meal && (
-            <div style={{ position: 'relative', aspectRatio: '16 / 10', margin: '0 0 14px', overflow: 'hidden' }} className="muesca">
-              {recipe.image ? (
-                <img src={recipe.image} alt={recipe.title} width={800} height={500} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-              ) : (
-                // Hueco hasta que esté la foto: pared de cal con el emoji del plato.
-                <div aria-hidden className="pared-crema" style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', fontSize: 64 }}>{recipe.emoji}</div>
-              )}
-            </div>
-          )}
+          <RecipeHero key={recipe.id} recipe={recipe} from={from} />
           {(recipe.difficulty || recipe.cost || recipe.prep) && (
             <p style={{ margin: '0 0 10px', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {[
@@ -53,9 +47,9 @@ export function RecipeView({ recipe, pantry, onClose, onCooked, seed, counting, 
             </p>
           )}
           <p style={{ margin: '0 0 14px', fontWeight: 600 }}>
-            {recipe.minutes} minutos, para {recipe.servings}
-            {recipe.example && <span className="nota" style={{ fontSize: 19, marginLeft: 8 }}>(receta de ejemplo)</span>}
-            {recipe.ai && <span className="nota" style={{ fontSize: 15, marginLeft: 8 }}>(inventada por la güela, revisa que te cuadre)</span>}
+            {recipe.image && `${recipe.minutes} minutos, para ${recipe.servings}`}
+            {recipe.example && <span className="nota" style={{ fontSize: 15, marginLeft: recipe.image ? 8 : 0 }}>(receta de ejemplo)</span>}
+            {recipe.ai && <span className="nota" style={{ fontSize: 15, marginLeft: recipe.image ? 8 : 0 }}>(inventada por la güela, revisa que te cuadre)</span>}
             {counting && kcal && (
               <span className="nota" style={{ display: 'block', fontSize: 15, marginTop: 2 }}>
                 Unas {kcal.perServing} kcal por ración{kcal.missing.length > 0 && `, sin contar ${kcal.missing.map((m) => (getIngredient(m)?.name ?? m).toLowerCase()).join(', ')}`}
@@ -116,6 +110,7 @@ export function RecipeView({ recipe, pantry, onClose, onCooked, seed, counting, 
             className="boton"
             style={{ width: '100%', marginTop: 20 }}
             onClick={() => {
+              setBefore(week);
               onCooked(recipe, result);
               setPhase('hecho');
             }}>
@@ -126,7 +121,7 @@ export function RecipeView({ recipe, pantry, onClose, onCooked, seed, counting, 
 
       {recipe && phase === 'hecho' && (
         <div style={{ textAlign: 'center', padding: '10px 0' }}>
-          <p className="titulo" style={{ fontSize: 34, color: 'var(--tomate)', margin: '0 0 10px' }}>¡Prestó!</p>
+          <Cooked before={before} week={week} />
           <p className="nota" style={{ fontSize: 24, margin: '0 0 20px' }}>{cookedLine(seed)}</p>
           <LogRecipe key={recipe.id} recipe={recipe} kcal={kcal?.perServing} macros={kcal?.macros} counting={counting} onLog={onLog} />
           <button type="button" className="boton boton--claro" onClick={close}>Volver a la cocina</button>

@@ -9,8 +9,10 @@ import { ShelfJourney } from '@/components/ShelfJourney';
 import { ALL_RECIPES, getRecipe } from '@/data/recipes';
 import { shelfPhoto } from '@/data/geometry';
 import { pickScene, SCENES } from '@/data/shelfScenes';
+import { photoOf } from '@/data/foodImages';
 import { FRIDGE_SHELVES, PANTRY_SHELVES } from '@/data/shelves';
 import type { PantryItem, Recipe } from '@/data/types';
+import { Unpack, type Place, type Unpacked } from '@/components/Unpack';
 import { greeting } from '@/lib/abuela';
 import { buildAiRequest } from '@/lib/aiRecipe';
 import { cloudEnabled, inventRecipe } from '@/lib/cloud';
@@ -50,6 +52,9 @@ export default function App() {
   const [inventing, setInventing] = useState(false);
   const [inventError, setInventError] = useState<string | null>(null);
   const [dayStart, setDayStart] = useState<DayView>('dia');
+  /** La bolsa vaciándose: lo que vuela, lo que había antes y a dónde ha llegado ya. */
+  const [unpack, setUnpack] = useState<{ foods: Unpacked[]; before: PantryItem[]; landed: Place[] } | null>(null);
+  const [plateFrom, setPlateFrom] = useState<DOMRect | null>(null);
   const [redoQuiz, setRedoQuiz] = useState(false);
 
   const stats = useMemo(() => computeStats(state.cookLog), [state.cookLog]);
@@ -67,17 +72,27 @@ export default function App() {
   }
 
   const empty = (items: NewItem[]) => {
+    setSheet(null);
     const now = nowIso();
     const fakeSpots = items.map((i) => spotOf({ ingredientId: i.ingredient?.id ?? null, zone: i.ingredient?.zone ?? 'despensa' }));
-    // Se abre lo que haga falta para que se vea a cada cosa llegar a su sitio.
-    if (fakeSpots.some((s) => !s.startsWith('despensa'))) setFridgeOpen(true);
-    if (fakeSpots.some((s) => s.startsWith('despensa'))) setPantryOpen(true);
-    setSheet(null);
+    if (reduce) {
+      if (fakeSpots.some((s) => !s.startsWith('despensa'))) setFridgeOpen(true);
+      if (fakeSpots.some((s) => s.startsWith('despensa'))) setPantryOpen(true);
+    } else {
+      // La compra se guarda ya; las baldas siguen como estaban hasta que llega cada cosa.
+      setUnpack({
+        before: state.pantry, landed: [],
+        foods: items.map((i, n) => ({ key: `${n}-${i.name}`, name: i.name, spot: fakeSpots[n], src: photoOf({ ingredientId: i.ingredient?.id ?? null, zone: i.ingredient?.zone ?? 'despensa' }) })),
+      });
+    }
     dispatch({ type: 'addItems', items, now });
   };
 
   const target = dailyTarget(state.body, state.quiz)?.target ?? null;
   const openDay = (view: DayView) => { setDayStart(view); setSheet('dia'); };
+
+  const openPlace = (p: Place) => (p === 'nevera' ? setFridgeOpen : setPantryOpen)(true);
+  const shownIn = (p: Place) => (unpack && !unpack.landed.includes(p) ? unpack.before : state.pantry);
 
   const openItem = (p: PantryItem) => setItemId(p.id);
   const invent = async () => {
@@ -133,12 +148,12 @@ export default function App() {
 
         <div style={{ marginBottom: 20 }}><Panel /></div>
         <DayCard log={state.foodLog} target={target} onOpen={() => openDay('dia')} onAdd={() => openDay('apuntar')} />
-        <motion.div ref={fridgeBox} animate={zoomed('nevera')} transition={zoomTransition} style={{ transformOrigin: journey?.place === 'nevera' ? origin : '50% 50%' }}>
+        <motion.div ref={fridgeBox} animate={zoomed('nevera')} transition={zoomTransition} style={{ scrollMarginTop: 14, transformOrigin: journey?.place === 'nevera' ? origin : '50% 50%' }}>
         <Fridge
           onEnter={enter('nevera')}
           open={fridgeOpen}
           onToggle={() => setFridgeOpen((o) => !o)}
-          pantry={state.pantry}
+          pantry={shownIn('nevera')}
           onItem={openItem}
           mode={state.fridgeMode}
           onMove={moveTo}
@@ -180,8 +195,8 @@ export default function App() {
         </dl>
 
         <h2 className="titulo" style={{ fontSize: 18, margin: '30px 2px 14px', color: 'var(--oliva-oscuro)' }}>Despensa</h2>
-        <motion.div ref={pantryBox} animate={zoomed('despensa')} transition={zoomTransition} style={{ transformOrigin: journey?.place === 'despensa' ? origin : '50% 50%' }}>
-          <Pantry open={pantryOpen} onToggle={() => setPantryOpen((o) => !o)} pantry={state.pantry} onItem={openItem} mode={state.fridgeMode} onMove={moveTo} onEnter={enter('despensa')} />
+        <motion.div ref={pantryBox} animate={zoomed('despensa')} transition={zoomTransition} style={{ scrollMarginTop: 60, transformOrigin: journey?.place === 'despensa' ? origin : '50% 50%' }}>
+          <Pantry open={pantryOpen} onToggle={() => setPantryOpen((o) => !o)} pantry={shownIn('despensa')} onItem={openItem} mode={state.fridgeMode} onMove={moveTo} onEnter={enter('despensa')} />
         </motion.div>
 
         {toReview.length > 0 && (
@@ -198,6 +213,16 @@ export default function App() {
           <button type="button" className="boton" style={{ flex: 1 }} onClick={() => setSheet('mesa')}>¿Qué ceno hoy?</button>
         </div>
       </nav>
+
+      {unpack && (
+        <Unpack foods={unpack.foods} boxes={{ nevera: fridgeBox, despensa: pantryBox }} onOpen={openPlace}
+          onLanded={(p) => setUnpack((u) => (u ? { ...u, landed: [...u.landed, p] } : u))}
+          onDone={() => {
+            // También si se salta a medias: queda abierto todo lo que ha recibido algo.
+            for (const f of unpack.foods) openPlace(f.spot.startsWith('despensa') ? 'despensa' : 'nevera');
+            setUnpack(null);
+          }} />
+      )}
 
       <AnimatePresence>
         {journey && (
@@ -232,8 +257,8 @@ export default function App() {
       <Bag open={sheet === 'bolsa'} onClose={() => setSheet(null)} onEmpty={empty} />
       <Table meal={meal} onMeal={setMeal} open={sheet === 'mesa'} onClose={() => { setSheet(null); setInventError(null); }} suggestions={suggestions} seed={seed}
         invent={cloudEnabled && state.pantry.length > 0 ? { run: () => void invent(), busy: inventing, error: inventError } : undefined}
-        onPick={(s: Suggestion) => { setSheet(null); setRecipe(getRecipe(s.recipe.id) ?? s.recipe); }} />
-      <RecipeView recipe={recipe} pantry={state.pantry} seed={seed} counting={target !== null} onLog={(entry) => dispatch({ type: 'logFood', entries: [entry], now: nowIso() })} onClose={() => setRecipe(null)}
+        onPick={(s: Suggestion, from) => { setPlateFrom(from); setSheet(null); setRecipe(getRecipe(s.recipe.id) ?? s.recipe); }} />
+      <RecipeView recipe={recipe} pantry={state.pantry} seed={seed} counting={target !== null} onLog={(entry) => dispatch({ type: 'logFood', entries: [entry], now: nowIso() })} onClose={() => { setRecipe(null); setPlateFrom(null); }} from={plateFrom} week={stats.thisWeek}
         onCooked={(r, result) => dispatch({ type: 'cook', recipeId: r.id, result, now: nowIso() })} />
       <ItemView item={item} onClose={() => setItemId(null)}
         onStock={(stock) => { if (item) dispatch({ type: 'setStock', id: item.id, stock, now: nowIso() }); setItemId(null); }}

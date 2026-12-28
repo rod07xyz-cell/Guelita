@@ -62,7 +62,7 @@ export function Bag({ open, onClose, onEmpty }: { open: boolean; onClose: () => 
         ) : (
           preview.map((p) => (
             <motion.div key={p.id} initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 18 }}>
-              <FoodSticker item={p} />
+              <FoodSticker item={p} shared={false} />
             </motion.div>
           ))
         )}
