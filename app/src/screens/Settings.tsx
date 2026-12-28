@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { Sheet } from '@/components/Sheet';
 import { ALLERGENS, DIETS, toggle, UTENSILS } from '@/data/options';
 import type { Body, Meal, Profile, QuizAnswers } from '@/data/types';
@@ -12,6 +14,10 @@ type Props = {
   onProfile: (p: Profile) => void;
   onClearBody: () => void;
   onRedoQuiz: () => void;
+  /** Abre la calculadora para activarla o cambiar los datos. */
+  onCalc: () => void;
+  hasFoodLog: boolean;
+  onClearFoodLog: () => void;
 };
 
 const chip = (active: boolean) => ({
@@ -21,7 +27,8 @@ const chip = (active: boolean) => ({
 const label = { fontWeight: 800, margin: '18px 0 8px', color: 'var(--oliva-oscuro)' } as const;
 
 /** Ajustes: lo que se puede cambiar cuando quieras. Dieta y alergias viven aquí y no en el cuestionario. */
-export function Settings({ open, onClose, profile, quiz, body, onProfile, onClearBody, onRedoQuiz }: Props) {
+export function Settings({ open, onClose, profile, quiz, body, onProfile, onClearBody, onRedoQuiz, onCalc, hasFoodLog, onClearFoodLog }: Props) {
+  const [sure, setSure] = useState(false);
   const meals = (Array.isArray(quiz?.comidas) ? quiz.comidas : []) as Meal[];
   const calc = body ? estimateCalories(body, activityOf(String(quiz?.depFrec)), goalOf(quiz), meals.length ? meals : undefined) : null;
   return (
@@ -58,10 +65,20 @@ export function Settings({ open, onClose, profile, quiz, body, onProfile, onClea
       {calc ? (
         <>
           <p style={{ margin: '0 0 8px', fontWeight: 700, color: 'var(--oliva-oscuro)' }}>Unas {calc.target} kcal al día (estimación orientativa, no un consejo médico).</p>
+          <button type="button" className="boton boton--claro" style={{ width: '100%', marginBottom: 10 }} onClick={onCalc}>Cambiar mis datos</button>
           <button type="button" className="boton boton--claro" style={{ width: '100%' }} onClick={onClearBody}>Borrar mis datos corporales</button>
         </>
       ) : (
-        <p className="nota" style={{ margin: 0 }}>No has activado la calculadora. Puedes hacerlo repitiendo el cuestionario.</p>
+        <button type="button" className="boton boton--claro" style={{ width: '100%' }} onClick={onCalc}>Activar la calculadora</button>
+      )}
+
+      {hasFoodLog && (
+        <>
+          <p style={label}>Lo que has comido</p>
+          {/* No se puede deshacer, así que se pregunta una vez. */}
+          <button type="button" className="boton boton--claro" style={{ width: '100%' }} onBlur={() => setSure(false)}
+            onClick={() => { if (sure) onClearFoodLog(); setSure(!sure); }}>{sure ? 'Toca otra vez para borrarlo todo' : 'Borrar todo lo apuntado'}</button>
+        </>
       )}
 
       <p style={label}>Cuestionario</p>

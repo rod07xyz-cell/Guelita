@@ -124,7 +124,7 @@ function CalcResult({ answers }: { answers: QuizAnswers }) {
       {calc ? (
         <>
           <p style={{ fontSize: 34, fontWeight: 800, margin: '0 0 4px', color: ink }}>{calc.target} kcal<span style={{ fontSize: 16, fontWeight: 700 }}> al día</span></p>
-          <p className="nota" style={{ margin: '0 0 14px' }}>Tu gasto estimado ronda las {calc.maintenance} kcal.{calc.raisedToMinimum ? ' Hemos subido el objetivo hasta un mínimo razonable.' : ''}</p>
+          <p className="nota" style={{ margin: '0 0 14px' }}>Tu gasto estimado ronda las {calc.maintenance} kcal.{calc.raisedToMinimum ? ' Hemos subido el objetivo hasta un mínimo razonable.' : ''}{calc.noDeficit ? ' Con tu altura y tu peso no te proponemos comer menos de lo que gastas. Si quieres cambiar de peso, consúltalo con un profesional.' : ''}</p>
           <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 14px', fontWeight: 700, color: ink }}>
             {(Object.entries(calc.perMeal) as [Meal, number][]).map(([m, k]) => <li key={m} style={{ padding: '4px 0' }}>{names[m]}: {k} kcal</li>)}
           </ul>

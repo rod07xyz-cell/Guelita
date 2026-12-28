@@ -100,6 +100,21 @@ export type Body = {
   weightKg: number;
 };
 
+/** Algo que la persona ha comido y ha apuntado en "Mi día". */
+export type FoodEntry = {
+  id: string;
+  /** Día en la hora de la persona, 'AAAA-MM-DD'. */
+  day: string;
+  meal: Meal;
+  name: string;
+  emoji: string;
+  /** Cuánto: "2 rebanadas". */
+  detail?: string;
+  /** Calorías aproximadas. Sin valor: no se saben (no es cero). */
+  kcal?: number;
+  recipeId?: string;
+};
+
 /** Respuestas en bruto del cuestionario, por id de pregunta. */
 export type QuizAnswers = Record<string, string | string[] | number | boolean>;
 
