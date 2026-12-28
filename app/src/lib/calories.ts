@@ -18,6 +18,8 @@ export type CalorieResult = {
   target: number;
   /** true si el objetivo se ha subido hasta el mínimo razonable. */
   raisedToMinimum: boolean;
+  /** true si pidió bajar de peso pero ya está por debajo de lo saludable: no se le resta nada. */
+  noDeficit: boolean;
   perMeal: Partial<Record<Meal, number>>;
 };
 
@@ -43,11 +45,15 @@ export function activityOf(frequency: string | undefined): Activity {
 
 const round10 = (n: number) => Math.round(n / 10) * 10;
 
+/** Índice de masa corporal por debajo del cual no se propone nunca un déficit (referencia OMS). */
+const MIN_BMI = 18.5;
+
 /** Estimación orientativa. Devuelve null si no se puede calcular (menor de edad o datos fuera de rango). */
 export function estimateCalories(body: Partial<Body>, activity: Activity, goal: CalorieGoal, meals: Meal[] = ['desayuno', 'comida', 'cena']): CalorieResult | null {
   if (!validBody(body)) return null;
   const maintenance = basalMetabolism(body) * FACTOR[activity];
-  const wanted = maintenance * (1 + GOAL_ADJUST[goal]);
+  const noDeficit = goal === 'bajar' && body.weightKg / (body.heightCm / 100) ** 2 < MIN_BMI;
+  const wanted = maintenance * (1 + (noDeficit ? 0 : GOAL_ADJUST[goal]));
   const floor = FLOOR[body.sex];
   const raisedToMinimum = wanted < floor;
   const target = round10(Math.max(wanted, floor));
@@ -55,7 +61,7 @@ export function estimateCalories(body: Partial<Body>, activity: Activity, goal: 
   const total = chosen.reduce((sum, m) => sum + SPLIT[m], 0);
   const perMeal: Partial<Record<Meal, number>> = {};
   for (const m of chosen) perMeal[m] = round10((target * SPLIT[m]) / total);
-  return { maintenance: round10(maintenance), target, raisedToMinimum, perMeal };
+  return { maintenance: round10(maintenance), target, raisedToMinimum, noDeficit, perMeal };
 }
 
 export function goalOf(answers: QuizAnswers | null): CalorieGoal {

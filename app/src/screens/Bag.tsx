@@ -31,7 +31,7 @@ export function Bag({ open, onClose, onEmpty }: { open: boolean; onClose: () => 
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="¿Qué trajiste, fi?" tone="#F3E3C0">
+    <Sheet open={open} onClose={onClose} title="¿Qué trajiste, fi?">
       <p style={{ margin: '0 0 12px', fontSize: 17, lineHeight: 1.4 }}>
         Dímelo como te salga: <span className="nota" style={{ fontSize: 21 }}>“leche, seis huevos, un pollo y tomates”</span>
       </p>
@@ -43,19 +43,13 @@ export function Bag({ open, onClose, onEmpty }: { open: boolean; onClose: () => 
           rows={3}
           aria-label="Lo que compraste"
           placeholder="Escribe aquí o dale al micro"
-          style={{ flex: 1, resize: 'none', border: 'var(--trazo)', background: 'var(--nevera)', padding: 12, fontSize: 18, fontFamily: 'var(--f-texto)', borderRadius: 0 }}
+          className="campo" style={{ flex: 1, resize: 'none' }}
         />
         {dict.supported && (
-          <motion.button
-            type="button"
-            onClick={dict.listening ? dict.stop : dict.start}
-            aria-label={dict.listening ? 'Parar de escuchar' : 'Dictar la compra'}
-            animate={dict.listening ? { scale: [1, 1.08, 1] } : { scale: 1 }}
-            transition={dict.listening ? { repeat: Infinity, duration: 0.9 } : undefined}
-            className="pegatina-redonda"
-            style={{ width: 72, flex: '0 0 72px', alignSelf: 'center', height: 72, background: dict.listening ? 'var(--tomate)' : 'var(--maiz)', color: dict.listening ? 'var(--nevera)' : 'var(--tinta)', fontSize: 15, cursor: 'pointer', boxShadow: 'var(--golpe)' }}>
+          <button type="button" onClick={dict.listening ? dict.stop : dict.start} aria-label={dict.listening ? 'Parar de escuchar' : 'Dictar la compra'}
+            className={dict.listening ? 'boton' : 'boton boton--maiz'} style={{ flex: '0 0 82px', height: 'auto', fontSize: 15, padding: 0 }}>
             {dict.listening ? 'parar' : 'hablar'}
-          </motion.button>
+          </button>
         )}
       </div>
       {dict.error && <p className="nota" style={{ fontSize: 20, margin: '8px 0 0' }}>{dict.error}</p>}

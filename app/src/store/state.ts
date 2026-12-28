@@ -1,5 +1,6 @@
 import { getIngredient } from '@/data/ingredients';
-import type { Body, CookLog, Ingredient, PantryItem, Profile, QuizAnswers, Stock, Zone } from '@/data/types';
+import type { Body, CookLog, FoodEntry, Ingredient, PantryItem, Profile, QuizAnswers, Stock, Zone } from '@/data/types';
+import type { Activity, CalorieGoal } from '@/lib/calories';
 import { addDays, daysUntil } from '@/lib/dates';
 import type { FridgeMode, Spot } from '@/lib/placement';
 
@@ -14,6 +15,8 @@ export type State = {
   quiz: QuizAnswers | null;
   /** Datos para la calculadora de calorías; solo si la persona los dio. */
   body: Body | null;
+  /** Lo que ha ido comiendo, en el orden en que lo apuntó. */
+  foodLog: FoodEntry[];
 };
 
 export const initialState: State = {
@@ -25,6 +28,7 @@ export const initialState: State = {
   fridgeMode: 'ordenada',
   quiz: null,
   body: null,
+  foodLog: [],
 };
 
 export type NewItem = { ingredient: Ingredient | null; name: string; zone?: Zone };
@@ -36,6 +40,10 @@ export type Action =
   | { type: 'setProfile'; profile: Profile }
   | { type: 'finishQuiz'; profile: Profile; quiz: QuizAnswers; body: Body | null }
   | { type: 'clearBody' }
+  | { type: 'setBody'; body: Body; activity: Activity; goal: CalorieGoal }
+  | { type: 'logFood'; entries: Omit<FoodEntry, 'id'>[]; now: string }
+  | { type: 'removeFood'; id: string }
+  | { type: 'clearFoodLog' }
   | { type: 'addItems'; items: NewItem[]; now: string }
   | { type: 'setStock'; id: string; stock: Stock; now: string }
   | { type: 'removeItem'; id: string }
@@ -81,6 +89,18 @@ export function reducer(state: State, action: Action): State {
       const { calEdad: _a, calAltura: _h, calPeso: _w, calSexo: _s, ...quiz } = state.quiz ?? {};
       return { ...state, body: null, quiz: state.quiz ? { ...quiz, calQuiere: 'no' } : null };
     }
+    case 'setBody': {
+      // Las mismas claves que el cuestionario, para que al repetirlo salgan los datos nuevos.
+      const { age, sex, heightCm, weightKg } = action.body;
+      const quiz: QuizAnswers = { ...state.quiz, calQuiere: 'si', calEdad: age, calSexo: sex, calAltura: heightCm, calPeso: weightKg, depFrec: action.activity, calMeta: action.goal };
+      return { ...state, body: action.body, quiz };
+    }
+    case 'logFood':
+      return { ...state, foodLog: [...state.foodLog, ...action.entries.map((e) => ({ ...e, id: newId(action.now) }))] };
+    case 'removeFood':
+      return { ...state, foodLog: state.foodLog.filter((e) => e.id !== action.id) };
+    case 'clearFoodLog':
+      return { ...state, foodLog: [] };
     case 'addItems': {
       let pantry = state.pantry;
       for (const item of action.items) {

@@ -1,8 +1,8 @@
 import { motion, AnimatePresence } from 'motion/react';
 import type { ReactNode } from 'react';
 
-/** Hoja de libreta que sube desde abajo. Bordes rectos y sombra dura, nada de tarjeta flotante. */
-export function Sheet({ open, onClose, title, children, tone = 'var(--nevera)' }: { open: boolean; onClose: () => void; title: string; children: ReactNode; tone?: string }) {
+/** Panel que sube desde abajo: cabecera de cal oliva y cuerpo de cal crema, como las paredes de la cocina. */
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   return (
     <AnimatePresence>
       {open && (
@@ -17,16 +17,17 @@ export function Sheet({ open, onClose, title, children, tone = 'var(--nevera)' }
             style={{ position: 'absolute', inset: 0, background: 'var(--tinta)', border: 0, cursor: 'pointer' }}
           />
           <motion.section
+            className="pared-crema"
             role="dialog"
             aria-label={title}
-            initial={{ y: '100%', rotate: 2 }}
-            animate={{ y: 0, rotate: 0 }}
-            exit={{ y: '100%', rotate: -2 }}
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-            style={{ position: 'relative', width: '100%', maxWidth: 430, maxHeight: '92dvh', overflowY: 'auto', background: tone, borderTop: 'var(--trazo)', borderLeft: 'var(--trazo)', borderRight: 'var(--trazo)', padding: '22px 20px 28px' }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
-              <h2 className="titulo" style={{ fontSize: 30 }}>{title}</h2>
-              <button type="button" onClick={onClose} className="nota" style={{ background: 'none', border: 0, fontSize: 22, cursor: 'pointer', padding: 4 }}>cerrar</button>
+            style={{ position: 'relative', width: '100%', maxWidth: 430, maxHeight: '92dvh', overflowY: 'auto', padding: '0 20px 30px' }}>
+            <div className="pared-oliva" style={{ position: 'sticky', top: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: '0 -20px 18px', padding: '15px 20px', color: '#FFF8EC' }}>
+              <h2 className="titulo" style={{ fontSize: 27 }}>{title}</h2>
+              <button type="button" onClick={onClose} style={{ background: 'none', border: 0, color: 'var(--crema)', fontSize: 17, fontWeight: 700, cursor: 'pointer', padding: 4 }}>cerrar</button>
             </div>
             {children}
           </motion.section>

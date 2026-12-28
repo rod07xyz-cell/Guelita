@@ -1,6 +1,7 @@
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { useMemo, useRef, useState } from 'react';
 
+import { DayCard } from '@/components/DayCard';
 import { Fridge } from '@/components/Fridge';
 import { Panel } from '@/components/Panel';
 import { Pantry } from '@/components/Pantry';
@@ -14,10 +15,12 @@ import { greeting } from '@/lib/abuela';
 import { buildAiRequest } from '@/lib/aiRecipe';
 import { cloudEnabled, inventRecipe } from '@/lib/cloud';
 import { daysSince } from '@/lib/dates';
+import { dailyTarget } from '@/lib/diary';
 import { spotOf, type Spot } from '@/lib/placement';
 import { suggest, type Suggestion } from '@/lib/recommend';
 import { computeStats } from '@/lib/stats';
 import { Bag } from '@/screens/Bag';
+import { Day, type DayView } from '@/screens/Day';
 import { ItemView } from '@/screens/ItemView';
 import { Quiz } from '@/screens/Quiz';
 import { Settings } from '@/screens/Settings';
@@ -27,7 +30,7 @@ import { Table } from '@/screens/Table';
 import { nowIso, useStore } from '@/store/StoreProvider';
 import type { NewItem } from '@/store/state';
 
-type Sheet = 'bolsa' | 'mesa' | 'repaso' | 'ajustes' | null;
+type Sheet = 'bolsa' | 'mesa' | 'repaso' | 'ajustes' | 'dia' | null;
 /** Dentro de qué balda estás mirando de cerca, y desde dónde arrancó el viaje. */
 type Journey = { place: 'nevera' | 'despensa'; index: number; rects: Partial<Record<Spot, DOMRect>>; box: DOMRect };
 
@@ -46,6 +49,7 @@ export default function App() {
   const [meal, setMeal] = useState<'desayuno' | undefined>(undefined);
   const [inventing, setInventing] = useState(false);
   const [inventError, setInventError] = useState<string | null>(null);
+  const [dayStart, setDayStart] = useState<DayView>('dia');
   const [redoQuiz, setRedoQuiz] = useState(false);
 
   const stats = useMemo(() => computeStats(state.cookLog), [state.cookLog]);
@@ -71,6 +75,9 @@ export default function App() {
     setSheet(null);
     dispatch({ type: 'addItems', items, now });
   };
+
+  const target = dailyTarget(state.body, state.quiz)?.target ?? null;
+  const openDay = (view: DayView) => { setDayStart(view); setSheet('dia'); };
 
   const openItem = (p: PantryItem) => setItemId(p.id);
   const invent = async () => {
@@ -115,17 +122,15 @@ export default function App() {
     <LayoutGroup>
       <main className="app" style={{ padding: '22px 18px 130px' }}>
         <header className="pared-oliva" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '-22px -18px 18px', padding: '14px 18px' }}>
-          <h1 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <img src="/marca/icono.png" alt="" width={26} height={30} />
-            <img src="/marca/nombre.png" alt="Güelita" height={30} width={124} />
+          <h1 className="titulo" style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 25, color: 'var(--crema)' }}>
+            <img src="/marca/icono.png" alt="Güelita" width={33} height={38} />
+            {greeting(state.profile.name || undefined)}
           </h1>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--crema)' }}>{greeting(state.profile.name || undefined)}</span>
             <button type="button" aria-label="Ajustes" onClick={() => setSheet('ajustes')} style={{ background: 'none', border: 0, color: 'var(--crema)', fontSize: 22, cursor: 'pointer', padding: 4 }}>⚙</button>
-          </span>
         </header>
 
         <div style={{ marginBottom: 20 }}><Panel /></div>
+        <DayCard log={state.foodLog} target={target} onOpen={() => openDay('dia')} onAdd={() => openDay('apuntar')} />
         <motion.div ref={fridgeBox} animate={zoomed('nevera')} transition={zoomTransition} style={{ transformOrigin: journey?.place === 'nevera' ? origin : '50% 50%' }}>
         <Fridge
           onEnter={enter('nevera')}
@@ -149,11 +154,10 @@ export default function App() {
                 : `Hay ${state.pantry.length} cosas. Abre la nevera.`}
         </p>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <div role="radiogroup" aria-label="Cómo ordenas la nevera" style={{ display: 'flex', padding: 3, borderRadius: 12, background: 'var(--crema-oscura)' }}>
+          <div role="radiogroup" aria-label="Cómo ordenas la nevera" style={{ display: 'flex', gap: 6 }}>
             {(['ordenada', 'libre'] as const).map((m) => (
               <button key={m} type="button" role="radio" aria-checked={state.fridgeMode === m}
-                onClick={() => dispatch({ type: 'setFridgeMode', mode: m })}
-                style={{ border: 0, borderRadius: 9, padding: '8px 12px', fontWeight: 700, fontSize: 14, cursor: 'pointer', background: state.fridgeMode === m ? 'var(--nevera)' : 'transparent', color: 'var(--oliva-oscuro)' }}>
+                onClick={() => dispatch({ type: 'setFridgeMode', mode: m })} className="ficha">
                 {m === 'ordenada' ? 'Ordenada' : 'A mi manera'}
               </button>
             ))}
@@ -217,12 +221,17 @@ export default function App() {
 
       <Settings open={sheet === 'ajustes'} onClose={() => setSheet(null)} profile={state.profile} quiz={state.quiz} body={state.body}
         onProfile={(profile) => dispatch({ type: 'setProfile', profile })} onClearBody={() => dispatch({ type: 'clearBody' })}
+        onCalc={() => openDay('calculadora')} hasFoodLog={state.foodLog.length > 0} onClearFoodLog={() => dispatch({ type: 'clearFoodLog' })}
         onRedoQuiz={() => { setSheet(null); setRedoQuiz(true); }} />
+      <Day open={sheet === 'dia'} start={dayStart} onClose={() => setSheet(null)} body={state.body} quiz={state.quiz} log={state.foodLog} pantry={state.pantry} profile={state.profile}
+        onRecipe={(r) => { setSheet(null); setRecipe(r); }}
+        onAdd={(entries) => dispatch({ type: 'logFood', entries, now: nowIso() })} onRemove={(id) => dispatch({ type: 'removeFood', id })}
+        onBody={(body, activity, goal) => dispatch({ type: 'setBody', body, activity, goal })} />
       <Bag open={sheet === 'bolsa'} onClose={() => setSheet(null)} onEmpty={empty} />
       <Table meal={meal} onMeal={setMeal} open={sheet === 'mesa'} onClose={() => { setSheet(null); setInventError(null); }} suggestions={suggestions} seed={seed}
         invent={cloudEnabled && state.pantry.length > 0 ? { run: () => void invent(), busy: inventing, error: inventError } : undefined}
         onPick={(s: Suggestion) => { setSheet(null); setRecipe(getRecipe(s.recipe.id) ?? s.recipe); }} />
-      <RecipeView recipe={recipe} pantry={state.pantry} seed={seed} onClose={() => setRecipe(null)}
+      <RecipeView recipe={recipe} pantry={state.pantry} seed={seed} counting={target !== null} onLog={(entry) => dispatch({ type: 'logFood', entries: [entry], now: nowIso() })} onClose={() => setRecipe(null)}
         onCooked={(r, result) => dispatch({ type: 'cook', recipeId: r.id, result, now: nowIso() })} />
       <ItemView item={item} onClose={() => setItemId(null)}
         onStock={(stock) => { if (item) dispatch({ type: 'setStock', id: item.id, stock, now: nowIso() }); setItemId(null); }}
