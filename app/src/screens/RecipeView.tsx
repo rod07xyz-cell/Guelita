@@ -7,7 +7,7 @@ import { getIngredient } from '@/data/ingredients';
 import type { FoodEntry, Meal, PantryItem, Recipe } from '@/data/types';
 import { cookedLine } from '@/lib/abuela';
 import { dayKey, mealAt, mealLabel, MEALS, portionLabel } from '@/lib/diary';
-import { recipeKcal } from '@/lib/kcal';
+import { recipeKcal, scaleMacros } from '@/lib/kcal';
 import { isAvailable } from '@/lib/recommend';
 import { normalize } from '@/lib/text';
 import { defaultCookResult, type CookResult } from '@/store/state';
@@ -128,7 +128,7 @@ export function RecipeView({ recipe, pantry, onClose, onCooked, seed, counting, 
         <div style={{ textAlign: 'center', padding: '10px 0' }}>
           <p className="titulo" style={{ fontSize: 34, color: 'var(--tomate)', margin: '0 0 10px' }}>¡Prestó!</p>
           <p className="nota" style={{ fontSize: 24, margin: '0 0 20px' }}>{cookedLine(seed)}</p>
-          <LogRecipe key={recipe.id} recipe={recipe} kcal={kcal?.perServing} counting={counting} onLog={onLog} />
+          <LogRecipe key={recipe.id} recipe={recipe} kcal={kcal?.perServing} macros={kcal?.macros} counting={counting} onLog={onLog} />
           <button type="button" className="boton boton--claro" onClick={close}>Volver a la cocina</button>
         </div>
       )}
@@ -137,7 +137,7 @@ export function RecipeView({ recipe, pantry, onClose, onCooked, seed, counting, 
 }
 
 /** Recién cocinado: apuntarlo en "Mi día" con un toque. */
-function LogRecipe({ recipe, kcal, counting, onLog }: { recipe: Recipe; kcal?: number; counting: boolean; onLog: (entry: Omit<FoodEntry, 'id'>) => void }) {
+function LogRecipe({ recipe, kcal, macros, counting, onLog }: { recipe: Recipe; kcal?: number; macros?: [number, number, number]; counting: boolean; onLog: (entry: Omit<FoodEntry, 'id'>) => void }) {
   const [meal, setMeal] = useState<Meal>(() => mealAt());
   const [count, setCount] = useState(1);
   const [done, setDone] = useState(false);
@@ -154,7 +154,7 @@ function LogRecipe({ recipe, kcal, counting, onLog }: { recipe: Recipe; kcal?: n
       </div>
       <button type="button" className="boton boton--maiz" style={{ width: '100%' }}
         onClick={() => {
-          onLog({ day: dayKey(), meal, name: recipe.title, emoji: recipe.emoji, detail: portionLabel('ración', count), recipeId: recipe.id, ...(kcal === undefined ? {} : { kcal: Math.round(kcal * count) }) });
+          onLog({ day: dayKey(), meal, name: recipe.title, emoji: recipe.emoji, detail: portionLabel('ración', count), recipeId: recipe.id, ...(kcal === undefined ? {} : { kcal: Math.round(kcal * count) }), ...(macros ? { macros: scaleMacros(macros, count) } : {}) });
           setDone(true);
         }}>
         Apuntarlo

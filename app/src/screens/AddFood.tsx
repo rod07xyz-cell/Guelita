@@ -5,7 +5,7 @@ import { RecipePicks } from '@/components/RecipePicks';
 import { ink, line, linkStyle } from '@/components/ui';
 import type { FoodEntry, Meal, PantryItem, Profile, Recipe } from '@/data/types';
 import { useDictation } from '@/hooks/useDictation';
-import { kcalOf, mealLabel, MEALS, parseEaten, portionLabel, recentFoods, type Said } from '@/lib/diary';
+import { kcalOf, macrosOf, mealLabel, MEALS, parseEaten, portionLabel, recentFoods, type Said } from '@/lib/diary';
 
 type NewEntry = Omit<FoodEntry, 'id'>;
 /** Lo que se ha corregido a mano sobre lo que la app entendió. */
@@ -40,7 +40,7 @@ export function AddFood({ day, meal: initialMeal, log, counting, pantry, profile
     const count = f.count ?? said.count;
     const grams = f.portion === undefined ? said.grams : undefined;
     return {
-      ...base, name: said.food.name, emoji: said.food.emoji, kcal: kcalOf(said.food, portion, count, grams),
+      ...base, name: said.food.name, emoji: said.food.emoji, kcal: kcalOf(said.food, portion, count, grams), macros: macrosOf(said.food, portion, count, grams),
       detail: grams === undefined ? portionLabel(said.food.portions[portion].label, count) : `${Math.round(grams)} g`,
       ...(said.food.recipeId ? { recipeId: said.food.recipeId } : { foodId: said.food.id }),
     };

@@ -1,10 +1,10 @@
 import { INGREDIENTS } from '@/data/ingredients';
-import { EXTRA_FOODS, NUTRITION } from '@/data/nutrition';
+import { EXTRA_FOODS, NUTRITION, type Macros, type Nutrition } from '@/data/nutrition';
 import { ALL_RECIPES } from '@/data/recipes';
 import type { Body, FoodEntry, Meal, PantryItem, Profile, QuizAnswers, Recipe } from '@/data/types';
 
 import { activityOf, estimateCalories, goalOf, type CalorieResult } from './calories';
-import { countOf, explicitGrams, recipeKcal, round5 } from './kcal';
+import { countOf, explicitGrams, recipeKcal, round5, scaleMacros } from './kcal';
 import { fitsProfile, isAvailable, prefsScore, suggest } from './recommend';
 import { capitalize, normalize, singularPhrase } from './text';
 
@@ -58,6 +58,11 @@ export function dayTotal(log: FoodEntry[], day: string, meal?: Meal): DayTotal {
   return { kcal: list.reduce((s, e) => s + (e.kcal ?? 0), 0), entries: list.length, unknown: list.filter((e) => e.kcal === undefined).length };
 }
 
+/** Lo que suma cada comida de un día. */
+export function mealTotals(log: FoodEntry[], day: string): Record<Meal, number> {
+  return Object.fromEntries(MEALS.map((m) => [m.id, dayTotal(log, day, m.id).kcal])) as Record<Meal, number>;
+}
+
 /** Media de los días de la semana con algo apuntado y calorías. Hoy no cuenta: aún no ha acabado. */
 export function weekAverage(log: FoodEntry[], day: string, today = dayKey()): number | null {
   const totals = weekOf(day).filter((d) => d < today).map((d) => dayTotal(log, d).kcal).filter((k) => k > 0);
@@ -65,10 +70,11 @@ export function weekAverage(log: FoodEntry[], day: string, today = dayKey()): nu
 }
 
 /** Algo que se puede apuntar: del catálogo, de fuera de casa o una receta de la app. */
-export type Food = { id: string; name: string; emoji: string; recipeId?: string; portions: { label: string; kcal: number }[]; kcal100?: number };
+export type Food = { id: string; name: string; emoji: string; recipeId?: string; portions: { label: string; kcal: number; macros: Macros }[]; kcal100?: number; macros100?: Macros };
 
-const fromNutrition = (id: string, name: string, emoji: string, n: { kcal: number; portions: [string, number][] }): Food => ({
-  id, name, emoji, kcal100: n.kcal, portions: n.portions.map(([label, g]) => ({ label, kcal: (g * n.kcal) / 100 })),
+const fromNutrition = (id: string, name: string, emoji: string, n: Nutrition): Food => ({
+  id, name, emoji, kcal100: n.kcal, macros100: n.macros,
+  portions: n.portions.map(([label, g]) => ({ label, kcal: (g * n.kcal) / 100, macros: scaleMacros(n.macros, g / 100) })),
 });
 
 type Candidate = { key: string; food: Food; extra: boolean };
@@ -77,7 +83,7 @@ const CANDIDATES: Candidate[] = [
   ...EXTRA_FOODS.flatMap((f) => [f.name, ...(f.synonyms ?? [])].map((s) => ({ key: key(s), food: fromNutrition(f.id, f.name, f.emoji, f), extra: true }))),
   ...ALL_RECIPES.flatMap((r) => {
     const k = recipeKcal(r);
-    return k ? [{ key: key(r.title), extra: true, food: { id: `receta:${r.id}`, name: r.title, emoji: r.emoji, recipeId: r.id, portions: [{ label: 'ración', kcal: k.perServing }] } }] : [];
+    return k ? [{ key: key(r.title), extra: true, food: { id: `receta:${r.id}`, name: r.title, emoji: r.emoji, recipeId: r.id, portions: [{ label: 'ración', kcal: k.perServing, macros: k.macros }] } }] : [];
   }),
   ...INGREDIENTS.flatMap((i) => (NUTRITION[i.id]
     ? [i.name, i.id.replace(/-/g, ' '), ...(i.synonyms ?? [])].map((s) => ({ key: key(s), food: fromNutrition(i.id, i.name, i.emoji, NUTRITION[i.id]), extra: false }))
@@ -126,6 +132,25 @@ export function parseEaten(text: string): Said[] {
 export function kcalOf(food: Food, portion: number, count: number, grams?: number): number {
   if (grams !== undefined && food.kcal100 !== undefined) return round5((grams * food.kcal100) / 100);
   return round5(food.portions[portion].kcal * count);
+}
+
+export function macrosOf(food: Food, portion: number, count: number, grams?: number): Macros {
+  if (grams !== undefined && food.macros100) return scaleMacros(food.macros100, grams / 100);
+  return scaleMacros(food.portions[portion].macros, count);
+}
+
+export type MacroShare = { id: 'proteinas' | 'hidratos' | 'grasas'; label: string; grams: number; /** Parte de la energía que aporta, en %. */ percent: number };
+const MACROS = [['proteinas', 'Proteínas', 4], ['hidratos', 'Hidratos', 4], ['grasas', 'Grasas', 9]] as const;
+/** Macros de un día o de una comida: gramos y qué parte de la energía pone cada uno. Suma 100 % (o 0 si no hay nada). */
+export function macroShares(log: FoodEntry[], day: string, meal?: Meal | null): MacroShare[] {
+  const sum: Macros = [0, 0, 0];
+  for (const e of log) if (e.day === day && (!meal || e.meal === meal)) e.macros?.forEach((g, i) => { sum[i] += g; });
+  const energy = MACROS.map(([, , k], i) => sum[i] * k);
+  const all = energy.reduce((a, b) => a + b, 0);
+  const percent = energy.map((x) => (all ? Math.round((x / all) * 100) : 0));
+  // El redondeo puede dejar 99 o 101: la diferencia va al mayor.
+  if (all) percent[percent.indexOf(Math.max(...percent))] += 100 - percent.reduce((a, b) => a + b, 0);
+  return MACROS.map(([id, label], i) => ({ id, label, grams: Math.round(sum[i]), percent: percent[i] }));
 }
 
 export const countLabel = (n: number) => (n % 1 === 0.5 ? `${Math.floor(n) || ''}½` : String(Math.round(n * 100) / 100).replace('.', ','));

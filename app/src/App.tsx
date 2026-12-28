@@ -122,14 +122,11 @@ export default function App() {
     <LayoutGroup>
       <main className="app" style={{ padding: '22px 18px 130px' }}>
         <header className="pared-oliva" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '-22px -18px 18px', padding: '14px 18px' }}>
-          <h1 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <img src="/marca/icono.png" alt="" width={26} height={30} />
-            <img src="/marca/nombre.png" alt="Güelita" height={30} width={124} />
+          <h1 className="titulo" style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 25, color: 'var(--crema)' }}>
+            <img src="/marca/icono.png" alt="Güelita" width={33} height={38} />
+            {greeting(state.profile.name || undefined)}
           </h1>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--crema)' }}>{greeting(state.profile.name || undefined)}</span>
             <button type="button" aria-label="Ajustes" onClick={() => setSheet('ajustes')} style={{ background: 'none', border: 0, color: 'var(--crema)', fontSize: 22, cursor: 'pointer', padding: 4 }}>⚙</button>
-          </span>
         </header>
 
         <div style={{ marginBottom: 20 }}><Panel /></div>

@@ -1,4 +1,4 @@
-import { MEASURES, NUTRITION, type Measure } from '@/data/nutrition';
+import { MEASURES, NUTRITION, type Macros, type Measure } from '@/data/nutrition';
 import type { Recipe } from '@/data/types';
 
 import { normalize } from './text';
@@ -58,9 +58,14 @@ export function gramsOf(id: string, amount: string): number | null {
 
 export const round5 = (n: number) => Math.round(n / 5) * 5;
 
+/** Macros por una cantidad, con un decimal. */
+export const scaleMacros = (m: Macros, by: number) => m.map((g) => Math.round(g * by * 10) / 10) as Macros;
+
 export type RecipeKcal = {
   /** kcal aproximadas de una ración. */
   perServing: number;
+  /** Gramos de proteínas, hidratos y grasas de una ración. */
+  macros: Macros;
   /** Ingredientes que no se han podido contar (nombre o id). */
   missing: string[];
 };
@@ -68,14 +73,19 @@ export type RecipeKcal = {
 /** Estimación por ración a partir de los ingredientes y sus cantidades. null si no se puede contar ni la mitad. */
 export function recipeKcal(recipe: Pick<Recipe, 'ingredients' | 'servings'>): RecipeKcal | null {
   let total = 0;
+  const macros: Macros = [0, 0, 0];
   const missing: string[] = [];
   for (const ri of recipe.ingredients) {
     const food = NUTRITION[ri.id];
     const grams = gramsOf(ri.id, ri.amount);
     if (grams === 0) continue;
     if (!food || grams === null) missing.push(ri.name ?? ri.id);
-    else total += (grams * food.kcal) / 100;
+    else {
+      total += (grams * food.kcal) / 100;
+      food.macros.forEach((m, i) => { macros[i] += (grams * m) / 100; });
+    }
   }
   if (total === 0 || missing.length * 2 >= recipe.ingredients.length) return null;
-  return { perServing: Math.round(total / Math.max(1, recipe.servings) / 10) * 10, missing };
+  const servings = Math.max(1, recipe.servings);
+  return { perServing: Math.round(total / servings / 10) * 10, macros: scaleMacros(macros, 1 / servings), missing };
 }

@@ -1,6 +1,8 @@
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Bascula } from '@/components/Bascula';
+import { Desglose } from '@/components/Desglose';
 import { RecipePicks } from '@/components/RecipePicks';
 import { Sheet } from '@/components/Sheet';
 import { ink, kcalText, linkStyle } from '@/components/ui';
@@ -8,7 +10,7 @@ import { WeekBars } from '@/components/WeekBars';
 import type { Body, FoodEntry, Meal, PantryItem, Profile, QuizAnswers, Recipe } from '@/data/types';
 import type { Activity, CalorieGoal } from '@/lib/calories';
 import { entryPhoto } from '@/lib/foodPhoto';
-import { dailyTarget, dayKey, dayLabel, dayTotal, mealAt, mealLabel, MEALS, shiftDay, weekAverage } from '@/lib/diary';
+import { dailyTarget, dayKey, dayLabel, dayTotal, mealAt, mealLabel, MEALS, mealTotals, shiftDay, weekAverage } from '@/lib/diary';
 
 import { AddFood } from './AddFood';
 import { CalcForm } from './CalcForm';
@@ -54,11 +56,25 @@ function Content({ body, quiz, log, pantry, profile, onRecipe, onAdd, onRemove, 
   const [day, setDay] = useState(() => dayKey());
   const [meal, setMeal] = useState<Meal>(() => mealAt());
   const top = useRef<HTMLDivElement>(null);
+  /** Comida que se está viendo en la báscula; null: el día entero. */
+  const [focus, setFocus] = useState<Meal | null>(null);
+  const [drop, setDrop] = useState<{ id: number; kcal: number } | null>(null);
+  const goTo = (d: string) => { setDay(d); setFocus(null); setDrop(null); };
+
+  /** Apunta y lo pesa: el número cae al plato y la aguja sube. */
+  const addAndWeigh = (entries: Omit<FoodEntry, 'id'>[]) => {
+    onAdd(entries);
+    setFocus(null);
+    const kcal = entries.reduce((s, e) => s + (e.kcal ?? 0), 0);
+    if (kcal > 0) setDrop({ id: Date.now(), kcal });
+    top.current?.closest('[role="dialog"]')?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   useEffect(() => { top.current?.closest('[role="dialog"]')?.scrollTo(0, 0); }, [view]);
 
   const calc = dailyTarget(body, quiz);
   const today = dayKey();
   const total = dayTotal(log, day);
+  const totals = mealTotals(log, day);
   const average = weekAverage(log, day, today);
   const back = <button type="button" onClick={() => setView('dia')} style={{ ...linkStyle, margin: '-10px 0 4px', paddingLeft: 0 }}>Volver a mi día</button>;
 
@@ -67,7 +83,7 @@ function Content({ body, quiz, log, pantry, profile, onRecipe, onAdd, onRemove, 
       <div ref={top}>
         {back}
         {day !== today && <p className="nota" style={{ margin: '0 0 10px' }}>Se apunta en: {dayLabel(day, today)}</p>}
-        <AddFood day={day} meal={meal} log={log} pantry={pantry} profile={profile} onRecipe={onRecipe} counting={Boolean(calc)} onAdd={(entries) => { onAdd(entries); setView('dia'); }} />
+        <AddFood day={day} meal={meal} log={log} pantry={pantry} profile={profile} onRecipe={onRecipe} counting={Boolean(calc)} onAdd={(entries) => { addAndWeigh(entries); setView('dia'); }} />
       </div>
     );
   }
@@ -87,21 +103,29 @@ function Content({ body, quiz, log, pantry, profile, onRecipe, onAdd, onRemove, 
   return (
     <div ref={top}>
       {/* La pared oliva sigue desde la cabecera: la báscula está apoyada en la encimera, donde empieza la cal crema. */}
-      <div className="pared-oliva" style={{ margin: '-18px -20px 24px', padding: '0 20px 14px', color: '#FFF8EC', borderBottom: '7px solid #D8C6A2' }}>
+      <div className="pared-oliva" style={{ margin: '-18px -20px 24px', padding: '0 20px 14px', color: '#FFF8EC', borderBottom: '7px solid #D8C6A2', position: 'relative', zIndex: 2 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '0 -12px 4px' }}>
-          <button type="button" aria-label="Día anterior" onClick={() => setDay(shiftDay(day, -1))} style={arrow}>‹</button>
+          <button type="button" aria-label="Día anterior" onClick={() => goTo(shiftDay(day, -1))} style={arrow}>‹</button>
           <span aria-live="polite" style={{ fontSize: 17, fontWeight: 800 }}>{dayLabel(day, today)}</span>
-          <button type="button" aria-label="Día siguiente" disabled={day >= today} onClick={() => setDay(shiftDay(day, 1))} style={{ ...arrow, opacity: day >= today ? 0.3 : 1 }}>›</button>
+          <button type="button" aria-label="Día siguiente" disabled={day >= today} onClick={() => goTo(shiftDay(day, 1))} style={{ ...arrow, opacity: day >= today ? 0.3 : 1 }}>›</button>
         </div>
         {calc ? (
           <section aria-label="Calorías del día">
-            <Bascula key={day} entries={entriesOfDay} kcal={total.kcal} target={calc.target} />
-            <p style={{ margin: '10px 0 0', fontSize: 16, fontWeight: 700, textAlign: 'center', lineHeight: 1.35 }}>
-              {total.entries === 0 ? `Báscula a cero. Tu referencia son unas ${kcalText(calc.target)} kcal.`
-                : left > 0 ? `Quedan unas ${kcalText(left)} kcal de las ${kcalText(calc.target)} de tu referencia.`
-                  : 'Has llegado a tu referencia. Es orientativa: si tienes hambre, come.'}
-              {total.unknown > 0 && ` Hay ${total.unknown} ${total.unknown === 1 ? 'cosa' : 'cosas'} sin calorías que no ${total.unknown === 1 ? 'está sumada' : 'están sumadas'}.`}
-            </p>
+            {/* Deslizar la báscula cambia de día, como pasar una hoja. */}
+            <motion.div key={day} drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.35} style={{ touchAction: 'pan-y' }}
+              onDragEnd={(_, info) => {
+                if (info.offset.x > 70) goTo(shiftDay(day, -1));
+                else if (info.offset.x < -70 && day < today) goTo(shiftDay(day, 1));
+              }}>
+              <Bascula kcal={focus ? totals[focus] : total.kcal} unit={focus ? mealLabel(focus).toLowerCase() : 'kcal'} target={calc.target} drop={drop} />
+            </motion.div>
+            <Desglose log={log} day={day} totals={totals} target={calc.target} focus={focus} onFocus={setFocus} />
+            {(left <= 0 || total.unknown > 0) && (
+              <p style={{ margin: '6px 0 0', fontSize: 15, fontWeight: 500, lineHeight: 1.35 }}>
+                {left <= 0 && 'Has llegado a tu referencia. Es orientativa: si tienes hambre, come. '}
+                {total.unknown > 0 && `Hay ${total.unknown} ${total.unknown === 1 ? 'cosa' : 'cosas'} sin calorías que no ${total.unknown === 1 ? 'está sumada' : 'están sumadas'}.`}
+              </p>
+            )}
           </section>
         ) : (
           <section style={{ padding: '6px 0 8px' }}>
@@ -114,7 +138,7 @@ function Content({ body, quiz, log, pantry, profile, onRecipe, onAdd, onRemove, 
       <button type="button" className="boton" style={{ width: '100%', marginBottom: 28 }} onClick={() => { setMeal(now); setView('apuntar'); }}>Apuntar lo que he comido</button>
 
       {day === today && (
-        <RecipePicks day={day} meal={now} pantry={pantry} profile={profile} counting={Boolean(calc)} onAdd={onAdd} onRecipe={onRecipe}
+        <RecipePicks day={day} meal={now} pantry={pantry} profile={profile} counting={Boolean(calc)} onAdd={addAndWeigh} onRecipe={onRecipe}
           title={now === 'desayuno' ? 'Para desayunar hoy' : now === 'comida' ? 'Para comer hoy' : now === 'cena' ? 'Para cenar hoy' : 'Para picar algo'} />
       )}
 
@@ -129,21 +153,23 @@ function Content({ body, quiz, log, pantry, profile, onRecipe, onAdd, onRemove, 
               {calc && <span style={{ fontSize: 14, fontWeight: 600, color: ink }}>{sum > 0 ? `${kcalText(sum)} kcal` : `unas ${kcalText(reference ?? 0)} kcal`}</span>}
               <button type="button" className="ficha ficha--s" aria-label={`Apuntar en ${mealLabel(m.id)}`} onClick={() => { setMeal(m.id); setView('apuntar'); }} style={{ marginLeft: 'auto' }}>Apuntar</button>
             </div>
-            {entries.length > 0 && (
-              <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: 0 }}>
+            <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: 0 }}>
+              <AnimatePresence initial={false}>
                 {entries.map((e) => {
                   const src = entryPhoto(e);
                   return (
-                    <li key={e.id} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 58, color: ink }}>
+                    <motion.li key={e.id} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0, x: 60 }} transition={{ duration: 0.25 }} style={{ overflow: 'hidden', color: ink }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 58 }}>
                       <span aria-hidden style={{ flex: '0 0 48px', height: 46 }}>{src && <img src={src} alt="" style={{ width: 48, height: 46, objectFit: 'contain', filter: 'drop-shadow(0 2px 2px rgba(35,39,26,.35))' }} />}</span>
                       <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, lineHeight: 1.25 }}>{e.name}{e.detail && <span style={{ display: 'block', fontSize: 14, fontWeight: 600, opacity: 0.85 }}>{e.detail}</span>}</span>
                       {calc && <span style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>{e.kcal === undefined ? 'sin kcal' : kcalText(e.kcal)}</span>}
                       <button type="button" aria-label={`Borrar ${e.name}`} onClick={() => onRemove(e.id)} style={{ background: 'none', border: 0, width: 36, height: 44, padding: 0, marginRight: -8, fontSize: 22, lineHeight: 1, color: ink, opacity: 0.7, cursor: 'pointer' }}>×</button>
-                    </li>
+                      </div>
+                    </motion.li>
                   );
                 })}
-              </ul>
-            )}
+              </AnimatePresence>
+            </ul>
           </section>
         );
       })}
@@ -154,7 +180,7 @@ function Content({ body, quiz, log, pantry, profile, onRecipe, onAdd, onRemove, 
           <p className="nota" style={{ margin: '4px 0 12px', fontSize: 14 }}>
             {average === null ? 'La media sale cuando haya algún día completo apuntado.' : `Media de los días apuntados: ${kcalText(average)} kcal.`} La línea es tu referencia.
           </p>
-          <WeekBars log={log} day={day} target={calc.target} onDay={setDay} />
+          <WeekBars log={log} day={day} target={calc.target} onDay={(d) => { goTo(d); top.current?.closest('[role="dialog"]')?.scrollTo({ top: 0, behavior: 'smooth' }); }} />
           <button type="button" onClick={() => setView('calculadora')} style={{ ...linkStyle, paddingLeft: 0, marginTop: 10 }}>Cambiar mis datos</button>
         </section>
       )}

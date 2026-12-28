@@ -40,7 +40,8 @@ export function RecipePicks({ day, meal, pantry, profile, counting, title, onAdd
       <h3 className="titulo" style={{ fontSize: 21, color: ink, marginBottom: 12 }}>{title}</h3>
       <ul style={{ listStyle: 'none', display: 'flex', gap: 14, margin: '0 -20px', padding: '0 20px 4px', overflowX: 'auto', scrollSnapType: 'x proximity', scrollPaddingLeft: 20, scrollbarWidth: 'none' }}>
         {picks.map(({ recipe, missing }) => {
-          const kcal = recipeKcal(recipe)?.perServing;
+          const estimate = recipeKcal(recipe);
+          const kcal = estimate?.perServing;
           const key = `${day}-${meal}-${recipe.id}`;
           const done = added.includes(key);
           return (
@@ -56,7 +57,7 @@ export function RecipePicks({ day, meal, pantry, profile, counting, title, onAdd
               <button type="button" className={done ? 'ficha' : 'boton boton--maiz'} style={{ width: '100%', minHeight: 48, padding: 0, fontSize: 15 }} disabled={done} aria-label={done ? `${recipe.title}, apuntada` : `Apuntar ${recipe.title}`}
                 onClick={() => {
                   setAdded((a) => [...a, key]);
-                  onAdd([{ day, meal, name: recipe.title, emoji: recipe.emoji, detail: portionLabel('ración', 1), recipeId: recipe.id, ...(kcal === undefined ? {} : { kcal }) }]);
+                  onAdd([{ day, meal, name: recipe.title, emoji: recipe.emoji, detail: portionLabel('ración', 1), recipeId: recipe.id, ...(estimate ? { kcal: estimate.perServing, macros: estimate.macros } : {}) }]);
                 }}>
                 {done ? 'Apuntada' : 'Apuntar directamente'}
               </button>

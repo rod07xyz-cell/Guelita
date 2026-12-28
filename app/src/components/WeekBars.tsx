@@ -1,3 +1,5 @@
+import { motion } from 'motion/react';
+
 import type { FoodEntry } from '@/data/types';
 import { dayDate, dayKey, dayLabel, dayTotal, weekOf } from '@/lib/diary';
 
@@ -24,7 +26,7 @@ export function WeekBars({ log, day, target, onDay }: { log: FoodEntry[]; day: s
               style={{ background: 'none', border: 0, padding: 0, cursor: future ? 'default' : 'pointer', textAlign: 'center', color: ink, opacity: future ? 0.45 : 1 }}>
               <span style={{ display: 'block', height: 18, fontSize: 11, fontWeight: 700 }}>{kcal ? kcalText(kcal) : ''}</span>
               <span style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', height: HEIGHT, borderBottom: '1px solid rgba(60,68,30,0.35)' }}>
-                <span style={{ width: 20, height: kcal ? Math.max(3, (kcal / top) * HEIGHT) : 0, background: on ? 'var(--oliva)' : 'rgba(91,104,46,0.5)' }} />
+                <motion.span initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true }} transition={{ type: 'spring', stiffness: 120, damping: 14, delay: i * 0.05 }} style={{ transformOrigin: '50% 100%', width: 20, height: kcal ? Math.max(3, (kcal / top) * HEIGHT) : 0, background: on ? 'var(--oliva)' : 'rgba(91,104,46,0.5)' }} />
               </span>
               <span style={{ display: 'inline-block', marginTop: 6, padding: '3px 8px', fontSize: 13, fontWeight: 800, background: on ? 'var(--oliva)' : 'transparent', color: on ? 'var(--crema)' : ink }}>
                 {LETTERS[i]} {dayDate(d).getDate()}

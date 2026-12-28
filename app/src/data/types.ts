@@ -113,6 +113,8 @@ export type FoodEntry = {
   /** Calorías aproximadas. Sin valor: no se saben (no es cero). */
   kcal?: number;
   recipeId?: string;
+  /** Gramos de proteínas, hidratos y grasas. Sin valor: no se saben. */
+  macros?: [number, number, number];
   /** Id del alimento (catálogo o EXTRA_FOODS), para su foto. */
   foodId?: string;
 };
