@@ -24,9 +24,9 @@ export function WeekBars({ log, day, target, onDay }: { log: FoodEntry[]; day: s
               style={{ background: 'none', border: 0, padding: 0, cursor: future ? 'default' : 'pointer', textAlign: 'center', color: ink, opacity: future ? 0.45 : 1 }}>
               <span style={{ display: 'block', height: 18, fontSize: 11, fontWeight: 700 }}>{kcal ? kcalText(kcal) : ''}</span>
               <span style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', height: HEIGHT, borderBottom: '1px solid rgba(60,68,30,0.35)' }}>
-                <span style={{ width: 20, height: kcal ? Math.max(3, (kcal / top) * HEIGHT) : 0, borderRadius: '4px 4px 0 0', background: on ? 'var(--oliva)' : '#A3AB7E' }} />
+                <span style={{ width: 20, height: kcal ? Math.max(3, (kcal / top) * HEIGHT) : 0, background: on ? 'var(--oliva)' : 'rgba(91,104,46,0.5)' }} />
               </span>
-              <span style={{ display: 'inline-block', marginTop: 6, padding: '3px 8px', borderRadius: 999, fontSize: 13, fontWeight: 800, background: on ? 'var(--oliva)' : 'transparent', color: on ? 'var(--crema)' : ink }}>
+              <span style={{ display: 'inline-block', marginTop: 6, padding: '3px 8px', fontSize: 13, fontWeight: 800, background: on ? 'var(--oliva)' : 'transparent', color: on ? 'var(--crema)' : ink }}>
                 {LETTERS[i]} {dayDate(d).getDate()}
               </span>
             </button>

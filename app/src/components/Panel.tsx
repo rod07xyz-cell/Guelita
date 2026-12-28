@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 /** Las diapositivas del panel de entrada: foto (public/panel) y la frase que pone la app, nunca dentro de la imagen. */
 const SLIDES = [
@@ -28,13 +28,14 @@ export function Panel() {
 
   return (
     <section
+      className="muesca"
       aria-roledescription="carrusel"
       aria-label="Güelita en un vistazo"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      style={{ position: 'relative', aspectRatio: '4 / 3', borderRadius: 12, overflow: 'hidden', background: 'var(--oliva-oscuro)', boxShadow: '0 0 0 1px rgba(35,39,26,0.35), 0 4px 10px rgba(35,39,26,0.25)' }}>
+      style={{ position: 'relative', aspectRatio: '4 / 3', '--e': '16px', overflow: 'hidden', background: 'var(--oliva-oscuro)', } as CSSProperties}>
       <AnimatePresence initial={false}>
         <motion.div
           key={s.src}
@@ -60,7 +61,7 @@ export function Panel() {
         {SLIDES.map((x, n) => (
           <button key={x.src} type="button" role="tab" aria-selected={n === i} aria-label={x.title} onClick={() => setI(n)}
             style={{ border: 0, background: 'none', padding: 8, cursor: 'pointer' }}>
-            <span style={{ display: 'block', width: n === i ? 20 : 8, height: 8, borderRadius: 4, background: n === i ? '#FFF8EC' : 'rgba(255,248,236,0.5)', transition: 'width 200ms ease' }} />
+            <span style={{ display: 'block', width: n === i ? 20 : 8, height: 4, background: n === i ? '#FFF8EC' : 'rgba(255,248,236,0.5)', transition: 'width 200ms ease' }} />
           </button>
         ))}
       </div>

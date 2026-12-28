@@ -20,10 +20,6 @@ type Props = {
   onClearFoodLog: () => void;
 };
 
-const chip = (active: boolean) => ({
-  border: active ? '1px solid var(--oliva)' : '1px solid rgba(60,68,30,0.25)', borderRadius: 999, padding: '8px 14px', fontSize: 15, fontWeight: 700,
-  background: active ? 'var(--oliva)' : 'transparent', color: active ? 'var(--crema)' : 'var(--oliva-oscuro)', cursor: 'pointer',
-});
 const label = { fontWeight: 800, margin: '18px 0 8px', color: 'var(--oliva-oscuro)' } as const;
 
 /** Ajustes: lo que se puede cambiar cuando quieras. Dieta y alergias viven aquí y no en el cuestionario. */
@@ -36,12 +32,12 @@ export function Settings({ open, onClose, profile, quiz, body, onProfile, onClea
       <label style={{ ...label, display: 'block', marginTop: 0 }}>
         Tu nombre
         <input value={profile.name} onChange={(e) => onProfile({ ...profile, name: e.target.value })} maxLength={30}
-          style={{ width: '100%', marginTop: 6, border: '1px solid rgba(60,68,30,0.25)', borderRadius: 12, padding: '10px 14px', fontSize: 17, background: '#FFFDF7', color: 'var(--oliva-oscuro)', fontFamily: 'var(--f-texto)' }} />
+          className="campo" style={{ marginTop: 6 }} />
       </label>
 
       <p style={label}>Dieta</p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {DIETS.map((d) => <button key={d.id} type="button" aria-pressed={profile.diet === d.id} onClick={() => onProfile({ ...profile, diet: d.id })} style={chip(profile.diet === d.id)}>{d.label}</button>)}
+        {DIETS.map((d) => <button key={d.id} type="button" aria-pressed={profile.diet === d.id} onClick={() => onProfile({ ...profile, diet: d.id })} className="ficha">{d.label}</button>)}
       </div>
 
       <p style={label}>Alergias o alimentos que no puedes comer</p>
@@ -49,7 +45,7 @@ export function Settings({ open, onClose, profile, quiz, body, onProfile, onClea
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {ALLERGENS.map((a) => {
           const on = profile.allergens.includes(a.id);
-          return <button key={a.id} type="button" aria-pressed={on} onClick={() => onProfile({ ...profile, allergens: toggle(profile.allergens, a.id) })} style={chip(on)}>{a.label}</button>;
+          return <button key={a.id} type="button" aria-pressed={on} onClick={() => onProfile({ ...profile, allergens: toggle(profile.allergens, a.id) })} className="ficha">{a.label}</button>;
         })}
       </div>
 
@@ -57,7 +53,7 @@ export function Settings({ open, onClose, profile, quiz, body, onProfile, onClea
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {UTENSILS.map((u) => {
           const on = profile.utensils.includes(u.id);
-          return <button key={u.id} type="button" aria-pressed={on} onClick={() => onProfile({ ...profile, utensils: toggle(profile.utensils, u.id).length ? toggle(profile.utensils, u.id) : profile.utensils })} style={chip(on)}>{u.label}</button>;
+          return <button key={u.id} type="button" aria-pressed={on} onClick={() => onProfile({ ...profile, utensils: toggle(profile.utensils, u.id).length ? toggle(profile.utensils, u.id) : profile.utensils })} className="ficha">{u.label}</button>;
         })}
       </div>
 

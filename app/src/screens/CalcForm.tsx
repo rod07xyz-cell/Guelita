@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { chipStyle, ink, inputStyle, kcalText } from '@/components/ui';
+import { ink, kcalText } from '@/components/ui';
 import type { Body, QuizAnswers } from '@/data/types';
 import { activityOf, estimateCalories, goalOf, MIN_AGE, validBody, type Activity, type CalorieGoal } from '@/lib/calories';
 
@@ -15,7 +15,7 @@ function Choice<T extends string>({ name, options, value, onChange }: { name: st
     <>
       <p style={label}>{name}</p>
       <div role="radiogroup" aria-label={name} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {options.map(([v, text]) => <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)} style={chipStyle(value === v)}>{text}</button>)}
+        {options.map(([v, text]) => <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)} className="ficha">{text}</button>)}
       </div>
     </>
   );
@@ -42,7 +42,7 @@ export function CalcForm({ body, quiz, onSave }: { body: Body | null; quiz: Quiz
   const field = (name: string, unit: string, value: string, set: (v: string) => void) => (
     <label style={{ flex: 1, minWidth: 0, fontWeight: 800, color: ink }}>
       {name} <span className="nota" style={{ fontSize: 13 }}>({unit})</span>
-      <input inputMode="decimal" value={value} onChange={(e) => set(e.target.value.replace(/[^\d.,]/g, '').slice(0, 5))} style={{ ...inputStyle, marginTop: 6 }} />
+      <input inputMode="decimal" value={value} onChange={(e) => set(e.target.value.replace(/[^\d.,]/g, '').slice(0, 5))} className="campo" style={{ marginTop: 6 }} />
     </label>
   );
 

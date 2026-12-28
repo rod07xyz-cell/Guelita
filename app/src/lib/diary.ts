@@ -1,10 +1,11 @@
 import { INGREDIENTS } from '@/data/ingredients';
 import { EXTRA_FOODS, NUTRITION } from '@/data/nutrition';
 import { ALL_RECIPES } from '@/data/recipes';
-import type { Body, FoodEntry, Meal, QuizAnswers } from '@/data/types';
+import type { Body, FoodEntry, Meal, PantryItem, Profile, QuizAnswers, Recipe } from '@/data/types';
 
 import { activityOf, estimateCalories, goalOf, type CalorieResult } from './calories';
 import { countOf, explicitGrams, recipeKcal, round5 } from './kcal';
+import { fitsProfile, isAvailable, prefsScore, suggest } from './recommend';
 import { capitalize, normalize, singularPhrase } from './text';
 
 export const MEALS: { id: Meal; label: string }[] = [
@@ -136,6 +137,27 @@ export function portionLabel(label: string, count: number): string {
   if (/^medi[oa]$/.test(first)) return `${countLabel(count)} × ${label}`;
   const plural = /[aeiouáéú]$/i.test(first) ? `${first}s` : `${first.replace('ón', 'on').replace('ín', 'in')}es`;
   return [countLabel(count), plural, ...rest].join(' ');
+}
+
+/** Un picoteo recomendado no debería ser un plato: hasta estas calorías por ración. */
+const SNACK_MAX = 260;
+
+/**
+ * Recetas recomendadas para una comida: primero las que salen con lo que hay en casa (mismo orden que "¿Qué ceno hoy?")
+ * y detrás las que encajan con la persona aunque falten cosas. Respeta siempre dieta, alergias y utensilios.
+ */
+export function mealPicks(meal: Meal, pantry: PantryItem[], profile: Profile, max = 6): { recipe: Recipe; missing: string[] }[] {
+  const fits = (r: Recipe) => {
+    if (!fitsProfile(r, profile)) return false;
+    if (meal === 'snack') return r.meal === 'snack' || (recipeKcal(r)?.perServing ?? Infinity) <= SNACK_MAX;
+    return meal === 'desayuno' ? r.meal === 'desayuno' : r.meal !== 'desayuno' && r.meal !== 'snack';
+  };
+  const pool = ALL_RECIPES.filter(fits);
+  const home = [...suggest(pool, pantry, profile), ...suggest(pool, pantry, profile, { meal: 'desayuno' })].sort((a, b) => b.score - a.score);
+  const rest = pool.filter((r) => !home.some((h) => h.recipe.id === r.id))
+    .map((recipe) => ({ recipe, missing: recipe.ingredients.filter((ri) => !ri.optional && !isAvailable(pantry, ri.id)).map((ri) => ri.id) }))
+    .sort((a, b) => prefsScore(b.recipe, profile.prefs) - b.missing.length - (prefsScore(a.recipe, profile.prefs) - a.missing.length));
+  return [...home.map(({ recipe, missing }) => ({ recipe, missing })), ...rest].slice(0, max);
 }
 
 /** Lo último que ha apuntado, sin repetir, para volver a apuntarlo con un toque. */

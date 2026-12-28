@@ -6,7 +6,7 @@ import { NUTRITION } from '@/data/nutrition';
 import { ALL_RECIPES } from '@/data/recipes';
 import type { FoodEntry } from '@/data/types';
 import { estimateCalories } from '@/lib/calories';
-import { dailyTarget, dayKey, dayTotal, kcalOf, mealAt, parseEaten, portionLabel, recentFoods, shiftDay, weekAverage, weekOf } from '@/lib/diary';
+import { dailyTarget, dayKey, dayTotal, kcalOf, mealAt, mealPicks, parseEaten, portionLabel, recentFoods, shiftDay, weekAverage, weekOf } from '@/lib/diary';
 import { countOf, gramsOf, recipeKcal } from '@/lib/kcal';
 import { initialState, reducer } from '@/store/state';
 
@@ -107,4 +107,19 @@ test('con un peso por debajo de lo saludable nunca se propone comer menos de lo 
   const r = estimateCalories({ age: 22, sex: 'mujer', heightCm: 170, weightKg: 50 }, 'poco', 'bajar')!;
   assert.equal(r.noDeficit, true);
   assert.equal(r.target, r.maintenance);
+});
+
+test('recetas recomendadas: por comida, primero lo que hay en casa y nunca con alergias', () => {
+  const item = (id: string) => ({ id, ingredientId: id, name: id, emoji: '', zone: 'nevera' as const, stock: 'hay' as const, addedAt: '', reviewedAt: '' });
+  const profile = { name: '', diet: 'todo' as const, allergens: [], utensils: ['sarten' as const, 'olla' as const, 'micro' as const, 'horno' as const] };
+  const dinner = mealPicks('cena', [item('huevos'), item('aceite'), item('queso')], profile);
+  assert.equal(dinner[0].recipe.id, 'tortilla-francesa-queso');
+  assert.deepEqual(dinner[0].missing, []);
+  assert.ok(dinner.every((p) => p.recipe.meal !== 'desayuno'));
+  assert.ok(mealPicks('desayuno', [], profile).every((p) => p.recipe.meal === 'desayuno'));
+  for (const m of ['desayuno', 'comida', 'cena', 'snack'] as const) {
+    assert.ok(mealPicks(m, [], profile).length > 0, m);
+    const safe = mealPicks(m, [item('huevos')], { ...profile, allergens: ['huevo'] });
+    assert.ok(safe.every((p) => p.recipe.ingredients.every((ri) => ri.optional || ri.id !== 'huevos')), m);
+  }
 });

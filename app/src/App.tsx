@@ -157,11 +157,10 @@ export default function App() {
                 : `Hay ${state.pantry.length} cosas. Abre la nevera.`}
         </p>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <div role="radiogroup" aria-label="Cómo ordenas la nevera" style={{ display: 'flex', padding: 3, borderRadius: 12, background: 'var(--crema-oscura)' }}>
+          <div role="radiogroup" aria-label="Cómo ordenas la nevera" style={{ display: 'flex', gap: 6 }}>
             {(['ordenada', 'libre'] as const).map((m) => (
               <button key={m} type="button" role="radio" aria-checked={state.fridgeMode === m}
-                onClick={() => dispatch({ type: 'setFridgeMode', mode: m })}
-                style={{ border: 0, borderRadius: 9, padding: '8px 12px', fontWeight: 700, fontSize: 14, cursor: 'pointer', background: state.fridgeMode === m ? 'var(--nevera)' : 'transparent', color: 'var(--oliva-oscuro)' }}>
+                onClick={() => dispatch({ type: 'setFridgeMode', mode: m })} className="ficha">
                 {m === 'ordenada' ? 'Ordenada' : 'A mi manera'}
               </button>
             ))}
@@ -227,7 +226,8 @@ export default function App() {
         onProfile={(profile) => dispatch({ type: 'setProfile', profile })} onClearBody={() => dispatch({ type: 'clearBody' })}
         onCalc={() => openDay('calculadora')} hasFoodLog={state.foodLog.length > 0} onClearFoodLog={() => dispatch({ type: 'clearFoodLog' })}
         onRedoQuiz={() => { setSheet(null); setRedoQuiz(true); }} />
-      <Day open={sheet === 'dia'} start={dayStart} onClose={() => setSheet(null)} body={state.body} quiz={state.quiz} log={state.foodLog}
+      <Day open={sheet === 'dia'} start={dayStart} onClose={() => setSheet(null)} body={state.body} quiz={state.quiz} log={state.foodLog} pantry={state.pantry} profile={state.profile}
+        onRecipe={(r) => { setSheet(null); setRecipe(r); }}
         onAdd={(entries) => dispatch({ type: 'logFood', entries, now: nowIso() })} onRemove={(id) => dispatch({ type: 'removeFood', id })}
         onBody={(body, activity, goal) => dispatch({ type: 'setBody', body, activity, goal })} />
       <Bag open={sheet === 'bolsa'} onClose={() => setSheet(null)} onEmpty={empty} />

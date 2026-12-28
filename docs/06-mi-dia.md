@@ -3,7 +3,9 @@
 Qué has comido hoy y, si activas la calculadora, cuánto suma frente a una referencia orientativa.
 
 ## Cómo funciona
-- **Tarjeta "Mi día"** en la pantalla principal: lo que llevas hoy y el botón Apuntar.
+- **La báscula**: lo que comes va al plato y la aguja marca lo que suma. La pestaña oliva es tu referencia.
+- **Recetas recomendadas** para la comida que toca, según lo que hay en casa, dieta, alergias y utensilios. Se abren para cocinarlas o se apuntan directamente (apuntarlas así no gasta nada de la nevera).
+- **Tarjeta "Mi día" en la pantalla principal: lo que llevas hoy y el botón Apuntar.
 - **Apuntar** escribiendo o hablando de corrido ("dos huevos, una tostada y un café con leche"). La app separa cada cosa y propone una cantidad que se puede corregir. Lo que no conoce se apunta igual.
 - **Al cocinar una receta** se puede apuntar con un toque, eligiendo comida y raciones.
 - **Semana** en barras, con la media de los días apuntados.
@@ -22,3 +24,8 @@ Qué has comido hoy y, si activas la calculadora, cuánto suma frente a una refe
 
 ## Datos
 Lo apuntado se guarda con el resto del estado de la persona (navegador y, si está activa, su fila de `estados` en Supabase, que solo puede leer ella desde la app). Se borra desde Ajustes.
+
+## Aspecto
+- Fondos de cal (crema) y cabeceras de cal oliva en todos los paneles; nada de blanco liso.
+- Esquinas mordidas hacia dentro, como las etiquetas de las latas de conserva: clases `.boton`, `.ficha`, `.cartel` y `.muesca` en `app/src/theme.css`.
+- Las recetas sin foto enseñan sus ingredientes. Al ponerles `image` sale la foto del plato.

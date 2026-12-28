@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { Sheet } from '@/components/Sheet';
 import { Stepper } from '@/components/Stepper';
-import { chipStyle, ink } from '@/components/ui';
+import { ink } from '@/components/ui';
 import { getIngredient } from '@/data/ingredients';
 import type { FoodEntry, Meal, PantryItem, Recipe } from '@/data/types';
 import { cookedLine } from '@/lib/abuela';
@@ -31,7 +31,7 @@ export function RecipeView({ recipe, pantry, onClose, onCooked, seed, counting, 
       {recipe && phase === 'leer' && (
         <>
           {recipe.meal && (
-            <div style={{ position: 'relative', aspectRatio: '16 / 10', margin: '0 0 14px', borderRadius: 10, overflow: 'hidden', boxShadow: '0 0 0 1px rgba(35,39,26,0.25)' }}>
+            <div style={{ position: 'relative', aspectRatio: '16 / 10', margin: '0 0 14px', overflow: 'hidden' }} className="muesca">
               {recipe.image ? (
                 <img src={recipe.image} alt={recipe.title} width={800} height={500} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               ) : (
@@ -48,7 +48,7 @@ export function RecipeView({ recipe, pantry, onClose, onCooked, seed, counting, 
                 recipe.prep === 'noche-antes' && 'Se deja la noche antes',
                 recipe.prep === 'tupper' && 'Aguanta en tupper',
               ].filter(Boolean).map((t) => (
-                <span key={String(t)} style={{ border: '1px solid rgba(60,68,30,0.3)', borderRadius: 999, padding: '3px 10px', fontSize: 13, fontWeight: 700, color: 'var(--oliva)' }}>{t}</span>
+                <span key={String(t)} style={{ background: 'rgba(60,68,30,0.13)', padding: '4px 10px', fontSize: 13, fontWeight: 700, color: 'var(--oliva)' }}>{t}</span>
               ))}
             </p>
           )}
@@ -146,7 +146,7 @@ function LogRecipe({ recipe, kcal, counting, onLog }: { recipe: Recipe; kcal?: n
     <section aria-label="Apuntar en Mi día" className="cartel" style={{ textAlign: 'left', margin: '0 0 20px' }}>
       <p style={{ margin: '0 0 10px', fontWeight: 800, color: ink }}>¿Lo apuntas en Mi día?</p>
       <div role="radiogroup" aria-label="Qué comida es" style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-        {MEALS.map((m) => <button key={m.id} type="button" role="radio" aria-checked={meal === m.id} onClick={() => setMeal(m.id)} style={{ ...chipStyle(meal === m.id), fontSize: 13, padding: '9px 9px' }}>{m.label}</button>)}
+        {MEALS.map((m) => <button key={m.id} type="button" role="radio" aria-checked={meal === m.id} onClick={() => setMeal(m.id)} className="ficha ficha--s">{m.label}</button>)}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '12px 0' }}>
         <Stepper label="Raciones que te has comido" value={count} onChange={setCount} />
