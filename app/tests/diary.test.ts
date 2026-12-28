@@ -122,7 +122,7 @@ test('recetas recomendadas: por comida, primero lo que hay en casa y nunca con a
   for (const m of ['desayuno', 'comida', 'cena', 'snack'] as const) {
     assert.ok(mealPicks(m, [], profile).length > 0, m);
     const safe = mealPicks(m, [item('huevos')], { ...profile, allergens: ['huevo'] });
-    assert.ok(safe.every((p) => p.recipe.ingredients.every((ri) => ri.optional || ri.id !== 'huevos')), m);
+    assert.ok(safe.every((p) => p.recipe.ingredients.every((ri) => ri.id !== 'huevos')), m);
   }
 });
 

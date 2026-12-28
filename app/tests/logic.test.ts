@@ -47,6 +47,20 @@ test('propone primero lo que se puede hacer con lo que hay', () => {
   assert.deepEqual(first.missing, []);
 });
 
+test('nunca recomienda una receta con un alérgeno, tampoco si el ingrediente es opcional', () => {
+  const all: Profile = { ...profile, utensils: ['sarten', 'olla', 'micro', 'horno'] };
+  for (const allergen of ['gluten', 'lactosa', 'huevo', 'frutos-secos', 'pescado', 'marisco'] as const) {
+    const withIt = new Set(INGREDIENTS.filter((i) => i.allergens?.includes(allergen)).map((i) => i.id));
+    const ok = ALL_RECIPES.filter((r) => fitsProfile(r, { ...all, allergens: [allergen] }));
+    assert.ok(ok.length > 0, allergen);
+    for (const r of ok) assert.ok(!r.ingredients.some((ri) => withIt.has(ri.id)), `${allergen}: ${r.title}`);
+  }
+  // La dieta no cambia: lo opcional que no encaja se deja fuera.
+  const optional = { ...RECIPES[0], utensils: [], utensilsAny: undefined, ingredients: [{ id: 'arroz', amount: '' }, { id: 'queso', amount: '', optional: true }] };
+  assert.equal(fitsProfile(optional, { ...all, diet: 'vegana' }), true);
+  assert.equal(fitsProfile(optional, { ...all, allergens: ['lactosa'] }), false);
+});
+
 test('respeta dieta y utensilios', () => {
   const vegan: Profile = { ...profile, diet: 'vegana' };
   assert.equal(fitsProfile(RECIPES.find((r) => r.id === 'tortilla-francesa-queso')!, vegan), false);

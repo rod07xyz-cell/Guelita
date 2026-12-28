@@ -29,17 +29,22 @@ export function isAvailable(pantry: PantryItem[], id: string): boolean {
   return Boolean(getIngredient(id)?.always || haveIngredient(pantry, id));
 }
 
+/** ¿Lleva algún alérgeno de la persona? Cuenta todo lo que se reconoce, también lo opcional. */
+export const hasAllergen = (recipe: Recipe, profile: Profile): boolean =>
+  recipe.ingredients.some((ri) => getIngredient(ri.id)?.allergens?.some((a) => profile.allergens.includes(a)));
+
 /** ¿Encaja la receta con la dieta, alergias y utensilios del perfil? */
 export function fitsProfile(recipe: Recipe, profile: Profile | null): boolean {
   if (!profile) return true;
   const has = (u: Utensil) => profile.utensils.includes(u);
   if (recipe.utensilsAny ? !recipe.utensils.some(has) : recipe.utensils.some((u) => !has(u))) return false;
+  if (hasAllergen(recipe, profile)) return false;
+  // La dieta solo mira lo obligatorio: lo opcional se puede dejar fuera.
   return recipe.ingredients
     .filter((ri) => !ri.optional)
     .every((ri) => {
       const ing = getIngredient(ri.id);
       if (!ing) return true;
-      if (ing.allergens?.some((a) => profile.allergens.includes(a))) return false;
       if (profile.diet === 'vegana' && ing.animal) return false;
       if (profile.diet === 'vegetariana' && (ing.animal === 'carne' || ing.animal === 'pescado')) return false;
       return true;

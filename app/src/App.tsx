@@ -17,7 +17,7 @@ import { cloudEnabled, inventRecipe } from '@/lib/cloud';
 import { daysSince } from '@/lib/dates';
 import { dailyTarget } from '@/lib/diary';
 import { spotOf, type Spot } from '@/lib/placement';
-import { suggest, type Suggestion } from '@/lib/recommend';
+import { hasAllergen, suggest, type Suggestion } from '@/lib/recommend';
 import { computeStats } from '@/lib/stats';
 import { Bag } from '@/screens/Bag';
 import { Day, type DayView } from '@/screens/Day';
@@ -86,6 +86,8 @@ export default function App() {
     setInventError(null);
     try {
       const r = await inventRecipe(buildAiRequest(state.pantry, state.profile));
+      // A la IA se le dicen las alergias, pero no se da por hecho que las cumpla.
+      if (hasAllergen(r, state.profile)) throw new Error('La receta lleva un alérgeno');
       setSheet(null);
       setRecipe(r);
     } catch (error) {
